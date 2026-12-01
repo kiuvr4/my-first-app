@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="id"><head>
   <meta charset="UTF-8">
@@ -8,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -316,16 +315,12 @@
     <!-- Dynamic Views Rendered Here -->
   </main>
 
-  <!-- BOTTOM NAVIGATION BAR (9 DEDICATED BLOCKS, SCROLLABLE ON NARROW SCREENS) -->
+  <!-- BOTTOM NAVIGATION BAR (8 DEDICATED BLOCKS, SCROLLABLE ON NARROW SCREENS) -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-pinkbrand-200 shadow-[0_-6px_24px_rgba(182,104,120,0.08)] px-1.5 py-1.5 overflow-x-auto">
-    <div class="max-w-4xl mx-auto grid grid-cols-9 min-w-[560px] sm:min-w-0 gap-1">
+    <div class="max-w-4xl mx-auto grid grid-cols-8 min-w-[500px] sm:min-w-0 gap-1">
       <button data-nav="beranda" onclick="switchTab('beranda')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:text-pinkbrand-600 hover:bg-pinkbrand-50 transition-all">
         <i data-lucide="home" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5"></i>
         <span class="text-[10px] sm:text-[11px] font-bold">Beranda</span>
-      </button>
-      <button data-nav="planner" onclick="switchTab('planner')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:text-pinkbrand-600 hover:bg-pinkbrand-50 transition-all">
-        <i data-lucide="wand-2" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5"></i>
-        <span class="text-[10px] sm:text-[11px] font-bold">Bagi Waktu</span>
       </button>
       <button data-nav="kisikisi" onclick="switchTab('kisikisi')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:text-pinkbrand-600 hover:bg-pinkbrand-50 transition-all">
         <i data-lucide="list-checks" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5"></i>
@@ -440,31 +435,24 @@
         errorLogs: [],
         reflections: [],
         kisiKisiSets: [],
+        dismissedInitialEventIds: [],
         goals: {
           dailyMinutes: 120,
           weeklyMinutes: 840,
           monthlyMinutes: 3600
         },
-        smartPlanner: {
-          startTime: '19:00',
-          endTime: '21:30',
-          breakMinutes: 15,
-          items: [
-            { id: 'sp_1', subjectName: 'Matematika', difficulty: 'Sulit', urgency: 'Tinggi', done: false },
-            { id: 'sp_2', subjectName: 'PKN', difficulty: 'Sedang', urgency: 'Tinggi', done: false }
-          ]
-        },
         quickNotes: []
       };
     }
 
-    function ensureInitialScheduleEvents(eventsArray) {
+    function ensureInitialScheduleEvents(eventsArray, dismissedIds = []) {
       const existing = Array.isArray(eventsArray) ? [...eventsArray] : [];
+      const dismissed = new Set(Array.isArray(dismissedIds) ? dismissedIds : []);
       const existingIds = new Set(existing.map(e => e.id));
       const existingSignatures = new Set(existing.map(e => `${e.date}::${(e.title || '').trim().toLowerCase()}`));
       for (const initEv of DEFAULT_INITIAL_EVENTS) {
         const sig = `${initEv.date}::${initEv.title.trim().toLowerCase()}`;
-        if (!existingIds.has(initEv.id) && !existingSignatures.has(sig)) {
+        if (!dismissed.has(initEv.id) && !existingIds.has(initEv.id) && !existingSignatures.has(sig)) {
           existing.push({ ...initEv });
         }
       }
@@ -480,12 +468,6 @@
         profile: { ...def.profile, ...(parsed.profile || {}) },
         activeTimer: { ...def.activeTimer, ...(parsed.activeTimer || {}) },
         goals: { ...def.goals, ...(parsed.goals || {}) },
-        smartPlanner: (parsed.smartPlanner && typeof parsed.smartPlanner === 'object') ? {
-          startTime: parsed.smartPlanner.startTime || '19:00',
-          endTime: parsed.smartPlanner.endTime || '21:30',
-          breakMinutes: (parsed.smartPlanner.breakMinutes !== undefined) ? Number(parsed.smartPlanner.breakMinutes) : 15,
-          items: Array.isArray(parsed.smartPlanner.items) ? parsed.smartPlanner.items : def.smartPlanner.items
-        } : def.smartPlanner,
         subjectCycleSeconds: (parsed.subjectCycleSeconds && typeof parsed.subjectCycleSeconds === 'object') ? parsed.subjectCycleSeconds : {},
         subjects: Array.isArray(parsed.subjects) && parsed.subjects.length > 0 ? parsed.subjects : def.subjects,
         categories: Array.isArray(parsed.categories) && parsed.categories.length > 0 ? parsed.categories : def.categories,
@@ -497,7 +479,8 @@
         kisiKisiSets: Array.isArray(parsed.kisiKisiSets) ? parsed.kisiKisiSets : [],
         sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
         topics: Array.isArray(parsed.topics) ? parsed.topics : [],
-        events: ensureInitialScheduleEvents(parsed.events),
+        dismissedInitialEventIds: Array.isArray(parsed.dismissedInitialEventIds) ? parsed.dismissedInitialEventIds : [],
+        events: ensureInitialScheduleEvents(parsed.events, parsed.dismissedInitialEventIds),
         quickNotes: Array.isArray(parsed.quickNotes) ? parsed.quickNotes : []
       };
     }
@@ -526,7 +509,7 @@
     let calendarViewState = { mode: 'month', cursorDate: getTodayStr() };
     let gradesViewState = { selectedTermId: null, activeCategoryFilter: 'ALL' };
     let errorLogViewState = { filterSubject: 'ALL', filterReason: 'ALL', showMastered: true };
-    let kisiKisiViewState = { selectedSetId: null, filterStatus: 'ALL' };
+    let kisiKisiViewState = { selectedSetId: null, filterStatus: 'ALL', searchQuery: '' };
 
     const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -712,10 +695,19 @@
       safeRefreshIcons(pill);
     }
 
+    let lastStorageWarnAt = 0;
     function saveLocalSessionCache() {
       try {
         localStorage.setItem(LOCAL_MAIN_STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {}
+        return true;
+      } catch (e) {
+        // Biasanya karena memori penyimpanan penuh (mis. terlalu banyak gambar di catatan).
+        if (Date.now() - lastStorageWarnAt > 15000) {
+          lastStorageWarnAt = Date.now();
+          try { showToast('Memori penyimpanan penuh! Perubahan terakhir belum tersimpan. Hapus beberapa gambar catatan lalu buat Backup di Pengaturan.', 'error'); } catch (err) {}
+        }
+        return false;
+      }
     }
 
     function loadLocalStateCache() {
@@ -829,7 +821,6 @@
     function refreshCurrentView() {
       updateNotificationBadge();
       if (currentTab === 'beranda') renderHomeView();
-      else if (currentTab === 'planner') renderPlannerTabView();
       else if (currentTab === 'kisikisi') renderKisiKisiView();
       else if (currentTab === 'timer') renderTimerView();
       else if (currentTab === 'kalender') renderCalendarView();
@@ -1004,6 +995,8 @@
       for (const line of lines) {
         // Lewati judul dokumen utama atau header kolom tabel
         if (/^KISI[-\s]*KISI\b/i.test(line)) continue;
+        // Lewati sisa nomor urut yang terpisah sendiri (mis. "1." sebelum "Nomor Soal 1")
+        if (/^\d+[.)]?$/.test(line)) continue;
         if (/^(no\.?|nomor)\s*(soal)?\s*[\t|;,]/i.test(line) && /indikator/i.test(line)) continue;
 
         // Deteksi Bab / Sub-bagian besar seperti "A. BARISAN DAN DERET" atau "BAB 1 ..."
@@ -1246,6 +1239,12 @@
       timerInterval = setInterval(() => updateLiveTimerDisplays(), 250);
     }
 
+    function syncTimerLoopWithState() {
+      if (appState.activeTimer && appState.activeTimer.isRunning && appState.activeTimer.subjectId) startTimerLoop();
+      else stopTimerLoop();
+      updateLiveTimerDisplays();
+    }
+
     function stopTimerLoop() {
       if (timerInterval) {
         clearInterval(timerInterval);
@@ -1367,11 +1366,17 @@
         const doneCount = items.filter(i => i.done).length;
         const pct = items.length > 0 ? Math.round((doneCount / items.length) * 100) : 0;
 
+        const searchQ = (kisiKisiViewState.searchQuery || '').trim().toLowerCase();
         const filteredItems = items.filter(it => {
-          if (kisiKisiViewState.filterStatus === 'DONE') return it.done;
-          if (kisiKisiViewState.filterStatus === 'TODO') return !it.done;
+          if (kisiKisiViewState.filterStatus === 'DONE' && !it.done) return false;
+          if (kisiKisiViewState.filterStatus === 'TODO' && it.done) return false;
+          if (searchQ) {
+            const hay = [it.number, it.questionType, it.variant, it.indicator, it.section].join(' ').toLowerCase();
+            if (!hay.includes(searchQ)) return false;
+          }
           return true;
         });
+        const examInfo = findUpcomingExamForKisiSet(setObj);
 
         let lastRenderedSection = null;
 
@@ -1388,13 +1393,18 @@
                     <span class="px-2.5 py-0.5 rounded-full bg-pinkbrand-100 text-pinkbrand-600 text-[11px] font-extrabold">
                       ${escapeHtml(setObj.examTitle || 'Ujian')}
                     </span>
+                    ${examInfo ? `
+                      <span class="px-2.5 py-0.5 rounded-full ${examInfo.daysLeft <= 3 ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-800 border border-amber-200'} text-[11px] font-extrabold inline-flex items-center gap-1" title="${escapeHtml(examInfo.title)} • ${escapeHtml(formatDateIndo(examInfo.date, false))}">
+                        <i data-lucide="calendar-clock" class="w-3 h-3"></i> ${examInfo.label}
+                      </span>
+                    ` : ''}
                   </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                  <button type="button" onclick="confirmResetKisiKisiChecks('${setObj.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold transition" title="Kosongkan semua centang untuk mengulang belajar">
+                  <button type="button" onclick="confirmResetKisiKisi('${setObj.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold transition" title="Reset kisi-kisi: simpan daftar soal atau hapus kisi-kisi">
                     <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                    <span>Reset Ceklis</span>
+                    <span>Reset Kisi-Kisi</span>
                   </button>
                   <button type="button" onclick="openImportKisiKisiModal('${setObj.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-pinkbrand-50 hover:bg-pinkbrand-100 text-pinkbrand-600 border border-pinkbrand-200 text-xs font-extrabold transition">
                     <i data-lucide="sparkles" class="w-4 h-4"></i>
@@ -1424,12 +1434,29 @@
                 <button onclick="kisiKisiViewState.filterStatus='TODO'; renderKisiKisiView();" class="px-3.5 py-1.5 rounded-2xl text-xs font-extrabold transition ${kisiKisiViewState.filterStatus === 'TODO' ? 'bg-pinkbrand-600 text-white' : 'bg-white text-pinkbrand-600 border border-pinkbrand-200'}">Belum (${items.length - doneCount})</button>
                 <button onclick="kisiKisiViewState.filterStatus='DONE'; renderKisiKisiView();" class="px-3.5 py-1.5 rounded-2xl text-xs font-extrabold transition ${kisiKisiViewState.filterStatus === 'DONE' ? 'bg-pinkbrand-600 text-white' : 'bg-white text-pinkbrand-600 border border-pinkbrand-200'}">Sudah (${doneCount})</button>
               </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="openKisiKisiRandomDrill('${setObj.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-white hover:bg-pinkbrand-50 text-pinkbrand-600 border border-pinkbrand-200 text-xs font-extrabold transition" title="Latihan mengingat indikator secara acak">
+                  <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                  <span>Latihan Acak</span>
+                </button>
+                <button type="button" onclick="copyAllKisiKisiIndicators('${setObj.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-white hover:bg-pinkbrand-50 text-pinkbrand-600 border border-pinkbrand-200 text-xs font-extrabold transition" title="Salin semua indikator yang sedang tampil">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Salin Semua</span>
+                </button>
+              </div>
             </div>
+
+            ${items.length > 0 ? `
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-pinkbrand-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="kk-search-input" type="search" value="${escapeHtml(kisiKisiViewState.searchQuery || '')}" oninput="updateKisiKisiSearch(this.value)" placeholder="Cari nomor, bentuk soal, varian, atau kata di indikator..." class="w-full pl-10 pr-3.5 py-2.5 rounded-2xl bg-white border border-pinkbrand-200 text-xs text-stone-800 outline-none focus:border-pinkbrand-500">
+              </div>
+            ` : ''}
 
             <div class="space-y-3">
               ${filteredItems.length === 0 ? `
                 <div class="bg-white rounded-3xl py-10 text-center border border-dashed border-pinkbrand-200 px-4 space-y-2.5">
-                  <p class="text-sm font-bold text-stone-700">Belum ada daftar kisi-kisi di filter ini ⋆˚꩜｡</p>
+                  <p class="text-sm font-bold text-stone-700">${searchQ ? 'Tidak ada soal yang cocok dengan pencarian ⋆˚꩜｡' : 'Belum ada daftar kisi-kisi di filter ini ⋆˚꩜｡'}</p>
                   <p class="text-xs text-stone-500 max-w-md mx-auto">
                     Klik <strong>"Impor / AI Ekstrak"</strong> untuk menyalin otomatis nomor soal, bentuk soal, varian soal, dan indikator soal!
                   </p>
@@ -1498,13 +1525,26 @@
                       ` : ''}
 
                       <div class="p-3 rounded-2xl bg-stone-50/90 border border-pinkbrand-100">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-stone-500 block mb-1">
-                          Indikator Soal
-                        </span>
-                        <p class="text-xs text-stone-700 leading-relaxed">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                          <span class="text-[10px] font-extrabold uppercase tracking-wider text-stone-500 block">
+                            Indikator Soal
+                          </span>
+                          <button type="button" onclick="copyKisiKisiIndicator('${setObj.id}', '${it.id}', this)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white hover:bg-pinkbrand-100 text-pinkbrand-600 border border-pinkbrand-200 text-[11px] font-extrabold transition active:scale-95 shrink-0" title="Salin indikator soal">
+                            <i data-lucide="copy" class="w-3 h-3"></i>
+                            <span>Salin</span>
+                          </button>
+                        </div>
+                        <p class="text-xs text-stone-700 leading-relaxed select-text">
                           ${escapeHtml(it.indicator)}
                         </p>
                       </div>
+                    </div>
+
+                    <div class="mt-2.5 flex justify-end">
+                      <button type="button" onclick="openKisiKisiPracticeModal('${setObj.id}', '${it.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pinkbrand-50 hover:bg-pinkbrand-100 text-pinkbrand-600 border border-pinkbrand-200 text-[11px] font-extrabold transition" title="Buat contoh soal latihan dari indikator ini dengan Gemini AI">
+                        <i data-lucide="wand-sparkles" class="w-3.5 h-3.5"></i>
+                        <span>Latihan Soal AI</span>
+                      </button>
                     </div>
                   </article>
                 `;
@@ -1574,9 +1614,10 @@
                 const items = Array.isArray(setObj.items) ? setObj.items : [];
                 const doneCount = items.filter(i => i.done).length;
                 const pct = items.length > 0 ? Math.round((doneCount / items.length) * 100) : 0;
+                const examInfo = findUpcomingExamForKisiSet(setObj);
                 return `
                   <div class="bg-white rounded-3xl p-5 border border-pinkbrand-200 hover:border-pinkbrand-500 shadow-pink-sm transition group flex flex-col justify-between">
-                    <div onclick="kisiKisiViewState.selectedSetId='${setObj.id}'; kisiKisiViewState.filterStatus='ALL'; renderKisiKisiView();" class="cursor-pointer">
+                    <div onclick="kisiKisiViewState.selectedSetId='${setObj.id}'; kisiKisiViewState.filterStatus='ALL'; kisiKisiViewState.searchQuery=''; renderKisiKisiView();" class="cursor-pointer">
                       <div class="flex items-start justify-between gap-2">
                         <span class="px-2.5 py-0.5 rounded-full bg-pinkbrand-100 text-pinkbrand-600 text-[10px] font-extrabold">
                           ${escapeHtml(setObj.examTitle || 'Ujian')}
@@ -1587,17 +1628,22 @@
                         ${escapeHtml(setObj.subjectName)}
                       </h3>
                       <p class="text-xs text-stone-500 mt-0.5">${doneCount} dari ${items.length} nomor soal dikuasai</p>
+                      ${examInfo ? `
+                        <span class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full ${examInfo.daysLeft <= 3 ? 'bg-rose-100 text-rose-700' : 'bg-amber-50 text-amber-800'} text-[10px] font-extrabold">
+                          <i data-lucide="calendar-clock" class="w-3 h-3"></i> ${examInfo.label}
+                        </span>
+                      ` : ''}
                       <div class="w-full h-2.5 rounded-full bg-pinkbrand-100 overflow-hidden mt-3">
                         <div class="h-full rounded-full bg-gradient-to-r from-pinkbrand-500 to-pinkbrand-600 transition-all" style="width:${pct}%"></div>
                       </div>
                     </div>
 
                     <div class="mt-4 pt-3 border-t border-pinkbrand-100 flex items-center justify-between">
-                      <button onclick="kisiKisiViewState.selectedSetId='${setObj.id}'; kisiKisiViewState.filterStatus='ALL'; renderKisiKisiView();" class="text-xs font-extrabold text-pinkbrand-600 hover:underline flex items-center gap-1">
+                      <button onclick="kisiKisiViewState.selectedSetId='${setObj.id}'; kisiKisiViewState.filterStatus='ALL'; kisiKisiViewState.searchQuery=''; renderKisiKisiView();" class="text-xs font-extrabold text-pinkbrand-600 hover:underline flex items-center gap-1">
                         <span>Buka Kisi-Kisi</span>
                         <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                       </button>
-                      <button onclick="deleteKisiKisiSet('${setObj.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600" title="Hapus">
+                      <button onclick="confirmDeleteKisiKisiSet('${setObj.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600" title="Hapus">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                       </button>
                     </div>
@@ -1636,10 +1682,10 @@
             <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 space-y-2">
               <div class="flex items-center gap-1.5 text-xs font-extrabold text-amber-900">
                 <i data-lucide="key-round" class="w-4 h-4 text-amber-700"></i>
-                <span>Masukkan Gemini API Key terlebih dahulu</span>
+                <span>Gemini API Key (opsional untuk Foto/PDF)</span>
               </div>
-              <input id="kk-inline-api-key" type="password" placeholder="Tempel Gemini API Key di sini (AIzaSy...)" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-amber-300 font-mono text-xs text-stone-800 outline-none focus:border-pinkbrand-500">
-              <p class="text-[10px] text-amber-800">API Key otomatis disimpan di perangkatmu untuk pemakaian berikutnya.</p>
+              <input id="kk-inline-api-key" type="password" placeholder="Tempel Gemini API Key di sini (AIzaSy...)" class="w-full px-3.5 py-2 rounded-xl bg-white border border-amber-300 font-mono text-xs text-stone-800 outline-none focus:border-pinkbrand-500">
+              <p class="text-[10px] text-amber-800">API Key otomatis disimpan di perangkatmu untuk pemakaian berikutnya. Tanpa API Key, teks yang ditempel tetap bisa dirapikan otomatis secara offline.</p>
             </div>
           ` : ''}
 
@@ -1680,7 +1726,8 @@
               <label class="text-xs font-bold text-stone-700">2. Atau Tempel Teks Kisi-Kisi di Sini</label>
               <button type="button" onclick="fillSampleKisiKisiText()" class="text-[11px] font-bold text-pinkbrand-600 hover:underline">Contoh Format</button>
             </div>
-            <textarea id="kk-raw-text" rows="5" placeholder="Copy-paste teks kisi-kisi dari PDF / Word / WA di sini (atau unggah file di atas), lalu biarkan Gemini AI menyalin dan merapikannya..." class="w-full px-3.5 py-2.5 rounded-2xl bg-pinkbrand-50 border border-pinkbrand-200 text-xs text-stone-800 outline-none focus:border-pinkbrand-500"></textarea>
+            <textarea id="kk-raw-text" rows="5" oninput="previewLiveKisiKisiParse()" placeholder="Copy-paste teks kisi-kisi dari PDF / Word / WA di sini (atau unggah file di atas), lalu biarkan Gemini AI menyalin dan merapikannya..." class="w-full px-3.5 py-2.5 rounded-2xl bg-pinkbrand-50 border border-pinkbrand-200 text-xs text-stone-800 outline-none focus:border-pinkbrand-500"></textarea>
+            <p id="kk-live-preview-badge" class="text-[11px] mt-1"><span class="text-stone-400">Ketik atau tempel teks kisi-kisi untuk melihat deteksi otomatis...</span></p>
           </div>
 
           <div id="kk-import-loading" class="hidden items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-pinkbrand-100 text-xs font-extrabold text-pinkbrand-600">
@@ -1690,7 +1737,7 @@
 
           <div class="flex justify-end gap-2 pt-1">
             <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-pinkbrand-50 text-pinkbrand-600 font-bold text-xs">Batal</button>
-            <button type="submit" class="px-5 py-2.5 rounded-2xl bg-pinkbrand-600 hover:bg-pinkbrand-500 text-white font-bold text-xs shadow-pink-sm">Salin dengan AI ✧</button>
+            <button id="kk-import-submit" type="submit" class="px-5 py-2.5 rounded-2xl bg-pinkbrand-600 hover:bg-pinkbrand-500 text-white font-bold text-xs shadow-pink-sm disabled:opacity-60">${hasApiKey ? 'Salin dengan AI ✧' : 'Rapikan &amp; Simpan ✧'}</button>
           </div>
         </form>
       `, 'max-w-lg');
@@ -1718,6 +1765,7 @@
           const box = document.getElementById('kk-raw-text');
           if (box) box.value = evt.target.result || '';
           pendingKisiFileBase64 = '';
+          previewLiveKisiKisiParse();
         };
         reader.readAsText(file);
       } else {
@@ -1779,8 +1827,11 @@
 
         if (resp.ok) {
           const json = await resp.json();
-          const textOut = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const partsOut = json?.candidates?.[0]?.content?.parts || [];
+          const textOut = partsOut.filter(p => p && typeof p.text === 'string' && !p.thought).map(p => p.text).join('').trim();
           if (textOut) return textOut;
+          lastErrMsg = json?.candidates?.[0]?.finishReason ? `respons kosong (${json.candidates[0].finishReason})` : 'respons kosong';
+          continue;
         }
 
         const errData = await resp.json().catch(() => ({}));
@@ -1829,8 +1880,16 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
       }
 
       const textOut = await callGeminiGenerateContent(apiKey, parts, true);
-      const cleaned = textOut.replace(/```json|```/gi, '').trim();
-      const arr = JSON.parse(cleaned);
+      let cleaned = textOut.replace(/```json|```/gi, '').trim();
+      const firstBracket = cleaned.indexOf('[');
+      const lastBracket = cleaned.lastIndexOf(']');
+      if (firstBracket !== -1 && lastBracket > firstBracket) cleaned = cleaned.slice(firstBracket, lastBracket + 1);
+      let arr;
+      try {
+        arr = JSON.parse(cleaned);
+      } catch (parseErr) {
+        throw new Error('Format respons AI tidak bisa dibaca. Coba lagi ya.');
+      }
       if (!Array.isArray(arr)) throw new Error('Format respons AI tidak sesuai');
 
       return arr.map((row, idx) => ({
@@ -1854,35 +1913,51 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
       }
       const apiKey = (appState.profile?.geminiApiKey || '').trim();
       const loadingEl = document.getElementById('kk-import-loading');
-
-      if (!apiKey) {
-        showToast('Masukkan Gemini API Key terlebih dahulu ya ⋆˚꩜｡', 'error');
-        return;
-      }
+      const submitBtn = document.getElementById('kk-import-submit');
 
       if (!rawText && !pendingKisiFileBase64) {
         showToast('Unggah file kisi-kisi atau tempel teksnya terlebih dahulu ya ⋆˚꩜｡', 'error');
         return;
       }
 
-      let extractedItems = [];
-      try {
-        if (loadingEl) {
-          loadingEl.classList.remove('hidden');
-          loadingEl.classList.add('flex');
-        }
-
-        extractedItems = await extractKisiKisiWithGemini(apiKey, rawText, pendingKisiFileBase64, pendingKisiFileMime);
-      } catch (err) {
-        if (loadingEl) loadingEl.classList.add('hidden');
-        showToast(err.message || 'Gagal memproses kisi-kisi dengan Gemini AI.', 'error');
+      if (!apiKey && !rawText && pendingKisiFileBase64) {
+        showToast('Membaca Foto/PDF butuh Gemini API Key. Atau tempel teks kisi-kisinya saja ya ⋆˚꩜｡', 'error');
         return;
-      } finally {
-        if (loadingEl) loadingEl.classList.add('hidden');
+      }
+
+      let extractedItems = [];
+      let usedOffline = false;
+      if (apiKey) {
+        try {
+          if (loadingEl) {
+            loadingEl.classList.remove('hidden');
+            loadingEl.classList.add('flex');
+          }
+          if (submitBtn) submitBtn.disabled = true;
+          extractedItems = await extractKisiKisiWithGemini(apiKey, rawText, pendingKisiFileBase64, pendingKisiFileMime);
+        } catch (err) {
+          if (!rawText) {
+            showToast(err.message || 'Gagal memproses kisi-kisi dengan Gemini AI.', 'error');
+            return;
+          }
+          // Cadangan: rapikan teks secara offline jika AI gagal
+          extractedItems = [];
+        } finally {
+          if (loadingEl) {
+            loadingEl.classList.add('hidden');
+            loadingEl.classList.remove('flex');
+          }
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      }
+
+      if (extractedItems.length === 0 && rawText) {
+        extractedItems = parseKisiKisiTextLocally(rawText);
+        usedOffline = true;
       }
 
       if (extractedItems.length === 0) {
-        showToast('AI tidak menemukan butir kisi-kisi pada file/teks tersebut.', 'error');
+        showToast('Tidak ditemukan butir kisi-kisi pada file/teks tersebut.', 'error');
         return;
       }
 
@@ -1891,6 +1966,7 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
       if (existingSetId) {
         const targetSet = appState.kisiKisiSets.find(s => s.id === existingSetId);
         if (targetSet) {
+          if (!Array.isArray(targetSet.items)) targetSet.items = [];
           targetSet.items.push(...extractedItems);
           kisiKisiViewState.selectedSetId = targetSet.id;
         }
@@ -1907,11 +1983,15 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
         appState.kisiKisiSets.unshift(newSet);
         kisiKisiViewState.selectedSetId = newSet.id;
       }
+      kisiKisiViewState.filterStatus = 'ALL';
+      kisiKisiViewState.searchQuery = '';
 
       saveState(true);
       closeModal();
       renderKisiKisiView();
-      showToast(`Gemini AI berhasil menyalin ${extractedItems.length} butir kisi-kisi! ₊˚ʚɞ`);
+      showToast(usedOffline
+        ? `${extractedItems.length} butir kisi-kisi berhasil dirapikan otomatis (offline) ₊˚ʚɞ`
+        : `Gemini AI berhasil menyalin ${extractedItems.length} butir kisi-kisi! ₊˚ʚɞ`);
     }
 
     function toggleKisiKisiItemDone(setId, itemId) {
@@ -2021,26 +2101,32 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
       showToast('Kisi-kisi dihapus.');
     }
 
-    function confirmResetKisiKisiChecks(setId) {
+    function confirmResetKisiKisi(setId) {
       const setObj = (appState.kisiKisiSets || []).find(s => s.id === setId);
       if (!setObj) return;
-      const doneCount = (setObj.items || []).filter(i => i.done).length;
-      if (doneCount === 0) {
-        showToast('Semua centang sudah kosong dan siap dipelajari ⋆˚꩜｡');
-        return;
-      }
+      const items = setObj.items || [];
+      const doneCount = items.filter(i => i.done).length;
       openModal(`
         <div class="text-center space-y-3">
           <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
             <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
           </div>
-          <h3 class="font-display font-extrabold text-lg text-stone-800">Reset Semua Ceklis Kisi-Kisi? ⋆˚꩜｡</h3>
+          <h3 class="font-display font-extrabold text-lg text-stone-800">Reset Kisi-Kisi ${escapeHtml(setObj.subjectName)}? ⋆˚꩜｡</h3>
           <p class="text-xs text-stone-600 leading-relaxed">
-            Semua tanda <strong>"Sudah Dipelajari"</strong> (${doneCount} nomor soal) pada <strong>${escapeHtml(setObj.subjectName)}</strong> akan dikosongkan kembali tanpa menghapus daftar indikator soalnya.
+            Kisi-kisimu mau <strong>disimpan</strong> atau <strong>dihapus</strong>?
           </p>
-          <div class="flex justify-center gap-2 pt-2">
-            <button onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-pinkbrand-50 text-pinkbrand-600 font-bold text-xs">Batal</button>
-            <button onclick="executeResetKisiKisiChecks('${setId}')" class="px-5 py-2.5 rounded-2xl bg-pinkbrand-600 hover:bg-pinkbrand-500 text-white font-bold text-xs shadow-pink-sm">Ya, Reset Ceklis</button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-left">
+            <button type="button" onclick="executeResetKisiKisiChecks('${setId}')" class="p-3.5 rounded-2xl bg-pinkbrand-50 hover:bg-pinkbrand-100 border border-pinkbrand-200 transition active:scale-98">
+              <span class="flex items-center gap-1.5 text-xs font-extrabold text-pinkbrand-600"><i data-lucide="save" class="w-4 h-4"></i> Simpan Kisi-Kisi</span>
+              <span class="block text-[11px] text-stone-600 mt-1 leading-snug">Daftar ${items.length} nomor soal tetap ada, hanya ${doneCount} tanda "Sudah Dipelajari" yang dikosongkan untuk mengulang belajar.</span>
+            </button>
+            <button type="button" onclick="executeDeleteKisiKisiSet('${setId}')" class="p-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 transition active:scale-98">
+              <span class="flex items-center gap-1.5 text-xs font-extrabold text-rose-700"><i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Kisi-Kisi</span>
+              <span class="block text-[11px] text-stone-600 mt-1 leading-snug">Seluruh kisi-kisi ${escapeHtml(setObj.subjectName)} beserta ${items.length} nomor soalnya dihapus permanen.</span>
+            </button>
+          </div>
+          <div class="flex justify-center pt-1">
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-white text-pinkbrand-600 border border-pinkbrand-200 font-bold text-xs">Batal</button>
           </div>
         </div>
       `);
@@ -2050,10 +2136,272 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
       const setObj = (appState.kisiKisiSets || []).find(s => s.id === setId);
       if (!setObj) return;
       (setObj.items || []).forEach(it => { it.done = false; });
+      kisiKisiViewState.filterStatus = 'ALL';
       saveState(true);
       closeModal();
       renderKisiKisiView();
-      showToast('Semua ceklis kisi-kisi berhasil di-reset ke 0%! Selamat mengulang belajar ₊˚ʚɞ');
+      showToast('Kisi-kisi disimpan & semua ceklis di-reset ke 0%! Selamat mengulang belajar ₊˚ʚɞ');
+    }
+
+    function confirmDeleteKisiKisiSet(setId) {
+      const setObj = (appState.kisiKisiSets || []).find(s => s.id === setId);
+      if (!setObj) return;
+      openModal(`
+        <div class="text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-display font-extrabold text-lg text-stone-800">Hapus Kisi-Kisi "${escapeHtml(setObj.subjectName)}"? (｡•́︿•̀｡)</h3>
+          <p class="text-xs text-stone-600">${(setObj.items || []).length} nomor soal di dalamnya akan ikut terhapus permanen.</p>
+          <div class="flex justify-center gap-2 pt-2">
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-pinkbrand-50 text-pinkbrand-600 font-bold text-xs">Batal</button>
+            <button onclick="executeDeleteKisiKisiSet('${setId}')" class="px-5 py-2.5 rounded-2xl bg-rose-600 text-white font-bold text-xs">Ya, Hapus</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function executeDeleteKisiKisiSet(setId) {
+      closeModal();
+      deleteKisiKisiSet(setId);
+    }
+
+    function updateKisiKisiSearch(val) {
+      kisiKisiViewState.searchQuery = val || '';
+      const prev = document.getElementById('kk-search-input');
+      const caret = prev ? prev.selectionStart : null;
+      renderKisiKisiView();
+      const input = document.getElementById('kk-search-input');
+      if (input) {
+        input.focus();
+        try {
+          const pos = caret !== null ? caret : input.value.length;
+          input.setSelectionRange(pos, pos);
+        } catch (e) {}
+      }
+    }
+
+    function findUpcomingExamForKisiSet(setObj) {
+      const name = (setObj?.subjectName || '').trim().toLowerCase();
+      if (!name) return null;
+      const todayStr = getTodayStr();
+      const candidates = (appState.events || []).filter(ev => {
+        if (ev.completed || !ev.date || ev.date < todayStr) return false;
+        if (ev.categoryId !== 'cat_exam') return false;
+        const t = (ev.title || '').trim().toLowerCase();
+        return t && (t === name || t.includes(name) || name.includes(t));
+      }).sort((a, b) => a.date.localeCompare(b.date));
+      const ev = candidates[0];
+      if (!ev) return null;
+      const diff = Math.round((parseLocalDate(ev.date).getTime() - parseLocalDate(todayStr).getTime()) / 86400000);
+      return {
+        title: ev.title,
+        date: ev.date,
+        daysLeft: diff,
+        label: diff === 0 ? 'Ujian Hari Ini!' : (diff === 1 ? 'Ujian Besok' : `Ujian H-${diff}`)
+      };
+    }
+
+    async function copyTextToClipboard(text, successMsg = 'Teks berhasil disalin ✧') {
+      const value = String(text || '');
+      if (!value) {
+        showToast('Tidak ada teks untuk disalin.', 'error');
+        return false;
+      }
+      let ok = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+          ok = true;
+        }
+      } catch (e) {}
+      if (!ok) {
+        const temp = document.createElement('textarea');
+        temp.value = value;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.top = '0';
+        temp.style.left = '0';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
+        try { temp.setSelectionRange(0, value.length); } catch (e) {}
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(temp);
+      }
+      showToast(ok ? successMsg : 'Gagal menyalin otomatis. Tahan teksnya lalu pilih Salin ya.', ok ? 'success' : 'error');
+      return ok;
+    }
+
+    async function copyKisiKisiIndicator(setId, itemId, btnEl) {
+      const setObj = (appState.kisiKisiSets || []).find(s => s.id === setId);
+      const item = setObj?.items?.find(i => i.id === itemId);
+      if (!item) return;
+      const ok = await copyTextToClipboard(item.indicator, `Indikator Nomor Soal ${item.number} disalin ✧`);
+      if (ok && btnEl && btnEl.isConnected) {
+        const label = btnEl.querySelector('span');
+        if (label) {
+          label.textContent = 'Tersalin ✓';
+          setTimeout(() => { if (btnEl.isConnected) label.textContent = 'Salin'; }, 1600);
+        }
+      }
+    }
+
+    function copyAllKisiKisiIndicators(setId) {
+      const setObj = (appState.kisiKisiSets || []).find(s => s.id === setId);
+      if (!setObj) return;
+      const q = (kisiKisiViewState.searchQuery || '').trim().toLowerCase();
+      const list = (setObj.items || []).filter(it => {
+        if (kisiKisiViewState.filterStatus === 'DONE' && !it.done) return false;
+        if (kisiKisiViewState.filterStatus === 'TODO' && it.done) return false;
+        if (q && ![it.number, it.questionType, it.variant, it.indicator, it.section].join(' ').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (list.length === 0) {
+        showToast('Tidak ada indikator untuk disalin.', 'error');
+        return;
+      }
+      let lastSec = null;
+      const lines = [`KISI-KISI ${setObj.subjectName} — ${setObj.examTitle || 'Ujian'}`];
+      list.forEach(it => {
+        const sec = (it.section || '').trim();
+        if (sec && sec !== lastSec) {
+          lastSec = sec;
+          lines.push('', sec);
+        }
+        lines.push(`${it.number}. [${it.questionType || 'Pilihan Ganda'}] ${it.indicator}${it.variant ? ` (Varian: ${it.variant})` : ''}`);
+      });
+      copyTextToClipboard(lines.join('\n'), `${list.length} indikator soal berhasil disalin ✧`);
+    }
+
+    function openKisiKisiRandomDrill(setId, preferTodo = true) {
+      const setObj = (appState.kisiKisiSets || []).find(s => s.id === setId);
+      if (!setObj) return;
+      const all = setObj.items || [];
+      if (all.length === 0) {
+        showToast('Belum ada soal di kisi-kisi ini.', 'error');
+        return;
+      }
+      const todo = all.filter(i => !i.done);
+      const pool = preferTodo && todo.length > 0 ? todo : all;
+      const it = pool[Math.floor(Math.random() * pool.length)];
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-display font-extrabold text-lg text-stone-800">Latihan Acak ✦</h3>
+            <p class="text-[11px] text-stone-500">${todo.length > 0 ? `Diambil dari ${todo.length} soal yang belum dipelajari` : 'Semua soal sudah dipelajari — mode mengulang'}</p>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-xl bg-pinkbrand-50 text-pinkbrand-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-xl bg-pinkbrand-600 text-white font-display font-black text-xs">Nomor Soal ${escapeHtml(it.number)}</span>
+            <span class="px-2.5 py-1 rounded-xl border border-pinkbrand-200 bg-pinkbrand-50 text-pinkbrand-600 text-[11px] font-extrabold">${escapeHtml(it.questionType || 'Pilihan Ganda')}</span>
+            ${it.section ? `<span class="text-[11px] font-bold text-stone-500">${escapeHtml(it.section)}</span>` : ''}
+          </div>
+          <div class="p-3.5 rounded-2xl bg-stone-50 border border-pinkbrand-100">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-stone-500 block mb-1">Indikator Soal</span>
+            <p class="text-sm text-stone-800 leading-relaxed">${escapeHtml(it.indicator)}</p>
+          </div>
+          <p class="text-[11px] text-stone-500 leading-relaxed">Coba jelaskan materinya atau kerjakan 1 soal sesuai indikator ini tanpa melihat catatan. Kalau sudah yakin, tandai paham!</p>
+          <div class="flex flex-wrap justify-end gap-2 pt-1">
+            <button type="button" onclick="openKisiKisiPracticeModal('${setId}', '${it.id}')" class="px-3.5 py-2.5 rounded-2xl bg-white text-pinkbrand-600 border border-pinkbrand-200 font-bold text-xs">Latihan Soal AI</button>
+            <button type="button" onclick="openKisiKisiRandomDrill('${setId}')" class="px-3.5 py-2.5 rounded-2xl bg-pinkbrand-50 text-pinkbrand-600 font-bold text-xs">Acak Lagi</button>
+            ${!it.done ? `<button type="button" onclick="markKisiItemDoneFromDrill('${setId}', '${it.id}')" class="px-4 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-2xs">Sudah Paham ✓</button>` : ''}
+          </div>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function markKisiItemDoneFromDrill(setId, itemId) {
+      const setObj = (appState.kisiKisiSets || []).find(s => s.id === setId);
+      const item = setObj?.items?.find(i => i.id === itemId);
+      if (!item) return;
+      item.done = true;
+      saveState();
+      if (currentTab === 'kisikisi') renderKisiKisiView();
+      showToast(`Nomor Soal ${item.number} ditandai sudah dipelajari! ✧`);
+      if ((setObj.items || []).some(i => !i.done)) {
+        openKisiKisiRandomDrill(setId);
+      } else {
+        closeModal();
+        showToast('Yeay! Semua soal di kisi-kisi ini sudah dipelajari ₊˚ʚɞ');
+      }
+    }
+
+    function openKisiKisiPracticeModal(setId, itemId) {
+      const setObj = (appState.kisiKisiSets || []).find(s => s.id === setId);
+      const item = setObj?.items?.find(i => i.id === itemId);
+      if (!item) return;
+      const hasApiKey = Boolean((appState.profile?.geminiApiKey || '').trim());
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-display font-extrabold text-lg text-stone-800">Latihan Soal AI ✦</h3>
+            <p class="text-[11px] text-stone-500">${escapeHtml(setObj.subjectName)} • Nomor Soal ${escapeHtml(item.number)} • ${escapeHtml(item.questionType || 'Pilihan Ganda')}</p>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-xl bg-pinkbrand-50 text-pinkbrand-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="space-y-3">
+          <div class="p-3 rounded-2xl bg-stone-50 border border-pinkbrand-100">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-stone-500 block mb-1">Indikator Soal</span>
+            <p class="text-xs text-stone-700 leading-relaxed">${escapeHtml(item.indicator)}</p>
+          </div>
+          ${hasApiKey ? `
+            <div id="kk-practice-box" class="p-3.5 rounded-2xl bg-pinkbrand-50/70 border border-pinkbrand-200 text-xs text-stone-700">
+              <div class="flex items-center gap-2 font-extrabold text-pinkbrand-600">
+                <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                <span>Gemini AI sedang membuat soal latihan...</span>
+              </div>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="runKisiKisiPractice('${setId}', '${itemId}')" class="px-4 py-2.5 rounded-2xl bg-pinkbrand-50 text-pinkbrand-600 font-bold text-xs">Buat Soal Lain</button>
+              <button type="button" onclick="copyKisiPracticeText()" class="px-4 py-2.5 rounded-2xl bg-pinkbrand-600 text-white font-bold text-xs shadow-pink-sm">Salin Soal</button>
+            </div>
+          ` : `
+            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+              <p>Fitur ini memakai <strong>Gemini AI</strong> untuk membuat contoh soal latihan beserta pembahasannya dari indikator di atas.</p>
+              <button type="button" onclick="openApiKeyModal()" class="px-3 py-1.5 rounded-xl bg-white text-pinkbrand-600 border border-pinkbrand-200 font-extrabold text-[11px]">Pasang API Key</button>
+            </div>
+          `}
+        </div>
+      `, 'max-w-xl');
+      if (hasApiKey) runKisiKisiPractice(setId, itemId);
+    }
+
+    let lastKisiPracticeText = '';
+    async function runKisiKisiPractice(setId, itemId) {
+      const setObj = (appState.kisiKisiSets || []).find(s => s.id === setId);
+      const item = setObj?.items?.find(i => i.id === itemId);
+      const apiKey = (appState.profile?.geminiApiKey || '').trim();
+      const box = document.getElementById('kk-practice-box');
+      if (!item || !apiKey || !box) return;
+      box.innerHTML = `
+        <div class="flex items-center gap-2 font-extrabold text-pinkbrand-600">
+          <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+          <span>Gemini AI sedang membuat soal latihan...</span>
+        </div>
+      `;
+      safeRefreshIcons(box);
+      try {
+        const out = await callGeminiGenerateContent(apiKey, [{
+          text: `Kamu adalah guru ${setObj.subjectName} untuk siswa SMA di Indonesia. Buatkan 2 soal latihan baru berbentuk "${item.questionType || 'Pilihan Ganda'}" yang sesuai dengan indikator soal berikut, lalu berikan kunci jawaban dan pembahasan singkat untuk masing-masing soal. Gunakan bahasa Indonesia yang jelas. Tulis dalam teks biasa tanpa format markdown (jangan pakai tanda ** atau #).
+
+Mata pelajaran: ${setObj.subjectName}
+${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Varian soal: ' + item.variant + '\n' : ''}Indikator soal: ${item.indicator}`
+        }], false);
+        if (!document.getElementById('kk-practice-box')) return;
+        lastKisiPracticeText = out.replace(/\*\*/g, '').replace(/^#+\s*/gm, '');
+        box.innerHTML = `<div class="whitespace-pre-line leading-relaxed text-stone-800 select-text">${escapeHtml(lastKisiPracticeText)}</div>`;
+      } catch (err) {
+        if (!document.getElementById('kk-practice-box')) return;
+        box.innerHTML = `<p class="font-bold text-rose-600">${escapeHtml(err.message || 'Gagal membuat soal latihan.')}</p>`;
+      }
+    }
+
+    function copyKisiPracticeText() {
+      copyTextToClipboard(lastKisiPracticeText, 'Soal latihan disalin ✧');
     }
 
     function openApiKeyModal() {
@@ -3114,6 +3462,11 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
       const todayTasks = appState.events.filter(ev => ev.date === todayStr);
       const upcomingEvents = appState.events.filter(ev => ev.date > todayStr && !ev.completed).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
 
+      const kisiHomeStats = (() => {
+        const all = (appState.kisiKisiSets || []).flatMap(st => Array.isArray(st.items) ? st.items : []);
+        const done = all.filter(i => i.done).length;
+        return { total: all.length, done, pct: all.length ? Math.round((done / all.length) * 100) : 0 };
+      })();
       const snbtBadgeText = snbt.daysLeft > 0 ? `${snbt.daysLeft} HARI LAGI` : (snbt.daysLeft === 0 ? 'HARI INI ⋆˚꩜｡' : 'SELESAI');
 
       main.innerHTML = `
@@ -3143,7 +3496,7 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
               <div>
                 <div class="flex items-center gap-2">
                   <span class="px-2.5 py-0.5 rounded-full bg-white/25 backdrop-blur-xs text-[11px] font-extrabold tracking-wider uppercase">
-                    ✧ MENUJU SNBT 2028
+                    ✧ MENUJU SNBT ${escapeHtml(String(snbt.targetStr).slice(0, 4))}
                   </span>
                   <button onclick="openSnbtEditModal()" class="text-white/90 hover:text-white text-xs underline font-semibold flex items-center gap-1">
                     <i data-lucide="pencil" class="w-3 h-3"></i> Ubah Tanggal
@@ -3167,27 +3520,22 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
             </div>
           </section>
 
-          <!-- Shortcut Pintas ke Blok Terpisah (Bagi Waktu & Kisi-Kisi) -->
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" onclick="switchTab('planner')" class="bg-white hover:bg-pinkbrand-50/70 rounded-3xl p-4 border border-pinkbrand-200 shadow-pink-sm text-left flex items-center gap-3 transition active:scale-98">
-              <div class="w-10 h-10 rounded-2xl bg-pinkbrand-100 text-pinkbrand-600 flex items-center justify-center shrink-0">
-                <i data-lucide="wand-2" class="w-5 h-5"></i>
-              </div>
-              <div class="min-w-0">
-                <span class="font-display font-extrabold text-sm text-stone-800 block truncate">Bagi Waktu</span>
-                <span class="text-[11px] text-stone-500 block truncate">Atur jam &amp; jeda istirahat</span>
-              </div>
-            </button>
-            <button type="button" onclick="switchTab('kisikisi')" class="bg-white hover:bg-pinkbrand-50/70 rounded-3xl p-4 border border-pinkbrand-200 shadow-pink-sm text-left flex items-center gap-3 transition active:scale-98">
-              <div class="w-10 h-10 rounded-2xl bg-pinkbrand-100 text-pinkbrand-600 flex items-center justify-center shrink-0">
-                <i data-lucide="list-checks" class="w-5 h-5"></i>
-              </div>
-              <div class="min-w-0">
-                <span class="font-display font-extrabold text-sm text-stone-800 block truncate">Kisi-Kisi Ujian</span>
-                <span class="text-[11px] text-stone-500 block truncate">Checklist indikator soal</span>
-              </div>
-            </button>
-          </div>
+          <!-- Shortcut Pintas ke Kisi-Kisi -->
+          <button type="button" onclick="switchTab('kisikisi')" class="w-full bg-white hover:bg-pinkbrand-50/70 rounded-3xl p-4 border border-pinkbrand-200 shadow-pink-sm text-left flex items-center gap-3 transition active:scale-98">
+            <div class="w-10 h-10 rounded-2xl bg-pinkbrand-100 text-pinkbrand-600 flex items-center justify-center shrink-0">
+              <i data-lucide="list-checks" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <span class="font-display font-extrabold text-sm text-stone-800 block truncate">Kisi-Kisi Ujian</span>
+              <span class="text-[11px] text-stone-500 block truncate">${kisiHomeStats.total > 0 ? `${kisiHomeStats.done} dari ${kisiHomeStats.total} nomor soal dikuasai (${kisiHomeStats.pct}%)` : 'Checklist indikator soal'}</span>
+              ${kisiHomeStats.total > 0 ? `
+                <div class="w-full h-1.5 rounded-full bg-pinkbrand-100 overflow-hidden mt-1.5">
+                  <div class="h-full rounded-full bg-gradient-to-r from-pinkbrand-500 to-pinkbrand-600" style="width:${kisiHomeStats.pct}%"></div>
+                </div>
+              ` : ''}
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-pinkbrand-500 shrink-0"></i>
+          </button>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <section class="bg-white rounded-3xl p-5 border border-pinkbrand-200 shadow-pink-sm flex flex-col justify-between">
@@ -3394,7 +3742,7 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
     function openSnbtEditModal() {
       openModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-display font-extrabold text-lg text-stone-800">Atur Tanggal Target SNBT 2028</h3>
+          <h3 class="font-display font-extrabold text-lg text-stone-800">Atur Tanggal Target SNBT</h3>
           <button onclick="closeModal()" class="p-1.5 rounded-xl bg-pinkbrand-50 text-pinkbrand-600"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <form onsubmit="saveSnbtDate(event)" class="space-y-4">
@@ -3420,625 +3768,6 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
         renderHomeView();
         showToast('Tanggal target SNBT diperbarui ✧');
       }
-    }
-
-    /*************************************************************************
-     * SMART STUDY PRIORITY & TIME SPLITTER (DEDICATED TAB "BAGI WAKTU")
-     *************************************************************************/
-    function renderPlannerTabView() {
-      const main = document.getElementById('app-content');
-      main.innerHTML = `<div class="space-y-5">${renderSmartPlannerSectionHtml()}</div>`;
-      safeRefreshIcons(main);
-    }
-
-    function parseTimeToMinutes(hhmm, fallbackMin) {
-      if (!hhmm || typeof hhmm !== 'string' || !hhmm.includes(':')) return fallbackMin;
-      const [h, m] = hhmm.split(':').map(Number);
-      if (isNaN(h) || isNaN(m)) return fallbackMin;
-      return h * 60 + m;
-    }
-
-    function formatMinutesToHHMM(totalMins) {
-      const normalized = ((Math.round(totalMins) % 1440) + 1440) % 1440;
-      const h = Math.floor(normalized / 60);
-      const m = normalized % 60;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    }
-
-    function calculateSmartStudyPlan() {
-      const sp = appState.smartPlanner || { startTime: '19:00', endTime: '21:30', breakMinutes: 15, items: [] };
-      const startTime = sp.startTime || '19:00';
-      const endTime = sp.endTime || '21:30';
-      const breakMin = Math.max(0, Number(sp.breakMinutes) || 0);
-      const items = Array.isArray(sp.items) ? sp.items : [];
-
-      const startMins = parseTimeToMinutes(startTime, 19 * 60);
-      let endMins = parseTimeToMinutes(endTime, 21 * 60 + 30);
-      if (endMins <= startMins) {
-        endMins += 24 * 60;
-      }
-
-      const grossWindowMin = Math.max(20, endMins - startMins);
-      if (items.length === 0) {
-        return { startTime, endTime, breakMin, grossWindowMin, totalBreakMin: 0, netStudyMin: grossWindowMin, breakCount: 0, timeline: [], plan: [] };
-      }
-
-      const diffWeight = { 'Sulit': 3, 'Sedang': 2, 'Mudah': 1 };
-      const urgWeight = { 'Tinggi': 2.2, 'Sedang': 1.5, 'Rendah': 1.0 };
-
-      const weighted = items.map(item => {
-        const dw = diffWeight[item.difficulty] || 2;
-        const uw = urgWeight[item.urgency] || 1.5;
-        const score = dw * 1.4 + uw * 1.2;
-        return { ...item, weightScore: score };
-      });
-
-      const totalWeight = weighted.reduce((acc, x) => acc + x.weightScore, 0);
-      const sorted = [...weighted].sort((a, b) => b.weightScore - a.weightScore);
-
-      // Hitung jeda antar mapel + micro-break otomatis (setiap blok fokus > 45 menit)
-      const transitionBreaksCount = Math.max(0, sorted.length - 1);
-      const estNetBeforeMicro = Math.max(15 * sorted.length, grossWindowMin - (transitionBreaksCount * breakMin));
-      const estimatedMicroBreaks = sorted.reduce((acc, item) => {
-        const estMins = Math.round((item.weightScore / totalWeight) * estNetBeforeMicro);
-        return acc + (estMins > 50 ? Math.floor((estMins - 1) / 45) : 0);
-      }, 0);
-
-      const microBreakUnit = breakMin > 0 ? Math.min(10, Math.max(5, Math.round(breakMin * 0.4))) : 0;
-      const desiredTotalBreak = (transitionBreaksCount * breakMin) + (estimatedMicroBreaks * microBreakUnit);
-      const maxAllowableTotalBreak = Math.floor(grossWindowMin * 0.65);
-      const scaleBreakRatio = desiredTotalBreak > maxAllowableTotalBreak && desiredTotalBreak > 0
-        ? (maxAllowableTotalBreak / desiredTotalBreak)
-        : 1;
-
-      const effectiveTransitionBreak = Math.round(breakMin * scaleBreakRatio);
-      const effectiveMicroBreak = Math.round(microBreakUnit * scaleBreakRatio);
-
-      // Alokasikan menit bersih belajar terlebih dahulu
-      const preliminaryBreakTotal = (transitionBreaksCount * effectiveTransitionBreak) + (estimatedMicroBreaks * effectiveMicroBreak);
-      const netStudyMin = Math.max(10 * sorted.length, grossWindowMin - preliminaryBreakTotal);
-
-      let allocatedSum = 0;
-      const rawPlans = sorted.map((item, idx) => {
-        let mins = Math.round((item.weightScore / totalWeight) * netStudyMin);
-        if (idx === sorted.length - 1) {
-          mins = Math.max(5, netStudyMin - allocatedSum);
-        } else {
-          mins = Math.max(10, mins);
-          allocatedSum += mins;
-        }
-        return { ...item, allocatedMinutes: mins, order: idx + 1 };
-      });
-
-      // Susun timeline lengkap dengan jeda berkala (micro-break dalam sesi panjang & jeda antar mapel)
-      let cursorMin = startMins;
-      let actualTotalBreakMin = 0;
-      let actualBreakCount = 0;
-      const timeline = [];
-      const plan = [];
-
-      rawPlans.forEach((item, idx) => {
-        const pct = Math.round((item.allocatedMinutes / netStudyMin) * 100);
-        let tip = '';
-        if (item.difficulty === 'Sulit') {
-          tip = 'Kerjakan lebih dulu saat energi penuh: pahami konsep inti lalu latihan soal.';
-        } else if (item.difficulty === 'Sedang') {
-          tip = 'Buat rangkuman poin kunci & uji pemahaman dengan tanya-jawab mandiri.';
-        } else {
-          tip = 'Review cepat catatan & hafalkan kata kunci sebelum sesi berakhir.';
-        }
-
-        const itemOverallStart = formatMinutesToHHMM(cursorMin);
-
-        // Pecah menjadi beberapa blok fokus (maks 45 mnt/blok) jika durasi > 50 mnt dan jeda aktif
-        if (item.allocatedMinutes > 50 && effectiveMicroBreak > 0) {
-          const chunkCount = Math.ceil(item.allocatedMinutes / 45);
-          const baseChunk = Math.floor(item.allocatedMinutes / chunkCount);
-          let rem = item.allocatedMinutes % chunkCount;
-
-          for (let c = 0; c < chunkCount; c++) {
-            const thisChunkMin = baseChunk + (rem > 0 ? 1 : 0);
-            if (rem > 0) rem--;
-
-            const cStart = formatMinutesToHHMM(cursorMin);
-            const cEnd = formatMinutesToHHMM(cursorMin + thisChunkMin);
-            cursorMin += thisChunkMin;
-
-            timeline.push({
-              type: 'study',
-              ...item,
-              partLabel: `Sesi ${c + 1}/${chunkCount} (${thisChunkMin} mnt)`,
-              slotStart: cStart,
-              slotEnd: cEnd,
-              percentage: pct,
-              strategyTip: tip
-            });
-
-            if (c < chunkCount - 1) {
-              const mbStart = formatMinutesToHHMM(cursorMin);
-              const mbEnd = formatMinutesToHHMM(cursorMin + effectiveMicroBreak);
-              cursorMin += effectiveMicroBreak;
-              actualTotalBreakMin += effectiveMicroBreak;
-              actualBreakCount++;
-              timeline.push({
-                type: 'break',
-                breakKind: 'micro',
-                label: 'Jeda Singkat • Minum & Peregangan',
-                slotStart: mbStart,
-                slotEnd: mbEnd,
-                durationMin: effectiveMicroBreak
-              });
-            }
-          }
-        } else {
-          const sStart = formatMinutesToHHMM(cursorMin);
-          const sEnd = formatMinutesToHHMM(cursorMin + item.allocatedMinutes);
-          cursorMin += item.allocatedMinutes;
-          timeline.push({
-            type: 'study',
-            ...item,
-            partLabel: `${item.allocatedMinutes} mnt`,
-            slotStart: sStart,
-            slotEnd: sEnd,
-            percentage: pct,
-            strategyTip: tip
-          });
-        }
-
-        const itemOverallEnd = formatMinutesToHHMM(cursorMin);
-        plan.push({
-          ...item,
-          percentage: pct,
-          slotStart: itemOverallStart,
-          slotEnd: itemOverallEnd,
-          strategyTip: tip
-        });
-
-        // Jeda utama antar mata pelajaran (makan / sholat / istirahat)
-        if (idx < rawPlans.length - 1 && effectiveTransitionBreak > 0) {
-          const brkStart = formatMinutesToHHMM(cursorMin);
-          const brkEnd = formatMinutesToHHMM(cursorMin + effectiveTransitionBreak);
-          cursorMin += effectiveTransitionBreak;
-          actualTotalBreakMin += effectiveTransitionBreak;
-          actualBreakCount++;
-          timeline.push({
-            type: 'break',
-            breakKind: 'transition',
-            label: 'Jeda Istirahat / Makan / Sholat',
-            slotStart: brkStart,
-            slotEnd: brkEnd,
-            durationMin: effectiveTransitionBreak
-          });
-        }
-      });
-
-      const finalEndTime = formatMinutesToHHMM(cursorMin);
-      return {
-        startTime,
-        endTime: finalEndTime,
-        breakMin,
-        grossWindowMin,
-        totalBreakMin: actualTotalBreakMin,
-        breakCount: actualBreakCount,
-        netStudyMin,
-        timeline,
-        plan
-      };
-    }
-
-    function renderSmartPlannerSectionHtml() {
-      const { startTime, endTime, breakMin, grossWindowMin, totalBreakMin, breakCount, netStudyMin, timeline, plan } = calculateSmartStudyPlan();
-      const tomorrowObj = parseLocalDate(getTodayStr());
-      tomorrowObj.setDate(tomorrowObj.getDate() + 1);
-      const tomorrowStr = `${tomorrowObj.getFullYear()}-${String(tomorrowObj.getMonth() + 1).padStart(2, '0')}-${String(tomorrowObj.getDate()).padStart(2, '0')}`;
-      const tomorrowEventsCount = appState.events.filter(ev => ev.date === tomorrowStr).length;
-
-      return `
-        <section class="bg-white rounded-3xl p-5 border border-pinkbrand-200 shadow-pink-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pinkbrand-100 text-pinkbrand-600 text-[10px] font-extrabold uppercase tracking-wider mb-1">
-                <i data-lucide="wand-2" class="w-3 h-3"></i> Asisten Bagi Waktu
-              </div>
-              <h3 class="font-display font-extrabold text-base sm:text-lg text-stone-800">
-                Jadwal Belajar & Istirahat Berkala ⋆˚꩜｡
-              </h3>
-              <p class="text-xs text-stone-500">
-                Otomatis menyisipkan jeda istirahat berkala setiap 45 menit fokus & saat pergantian mata pelajaran.
-              </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              ${tomorrowEventsCount > 0 ? `
-                <button type="button" onclick="importTomorrowScheduleToPlanner('${tomorrowStr}')" class="px-3 py-2 rounded-2xl bg-pinkbrand-50 hover:bg-pinkbrand-100 text-pinkbrand-600 border border-pinkbrand-200 text-xs font-extrabold transition active:scale-95">
-                  Ambil Jadwal Besok (${tomorrowEventsCount})
-                </button>
-              ` : ''}
-              <button type="button" onclick="openAddPlannerItemModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-pinkbrand-600 hover:bg-pinkbrand-500 text-white text-xs font-extrabold shadow-pink-sm transition active:scale-95">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Mapel
-              </button>
-            </div>
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-pinkbrand-50/70 border border-pinkbrand-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-[11px] font-extrabold text-pinkbrand-600 mb-1">Jam Mulai Belajar</label>
-              <input type="time" value="${startTime}" onchange="updatePlannerTimeRange('startTime', this.value)" class="w-full px-3 py-2 rounded-xl bg-white border border-pinkbrand-200 text-xs font-extrabold text-stone-800 outline-none focus:border-pinkbrand-500">
-            </div>
-            <div>
-              <label class="block text-[11px] font-extrabold text-pinkbrand-600 mb-1">Jam Selesai Belajar</label>
-              <input type="time" value="${appState.smartPlanner?.endTime || endTime}" onchange="updatePlannerTimeRange('endTime', this.value)" class="w-full px-3 py-2 rounded-xl bg-white border border-pinkbrand-200 text-xs font-extrabold text-stone-800 outline-none focus:border-pinkbrand-500">
-            </div>
-            <div>
-              <label class="block text-[11px] font-extrabold text-pinkbrand-600 mb-1">Durasi per Jeda Istirahat (mnt)</label>
-              <div class="flex items-center gap-1.5">
-                <input type="number" min="0" max="240" step="5" value="${breakMin}" onchange="updatePlannerBreakMinutes(this.value)" class="w-full px-3 py-2 rounded-xl bg-white border border-pinkbrand-200 text-xs font-extrabold text-stone-800 outline-none focus:border-pinkbrand-500" title="Durasi jeda antar sesi/mapel">
-                <select onchange="updatePlannerBreakMinutes(this.value)" class="px-2 py-2 rounded-xl bg-white border border-pinkbrand-200 text-[11px] font-extrabold text-pinkbrand-600 outline-none focus:border-pinkbrand-500" title="Pilih cepat">
-                  ${[0, 10, 15, 20, 30, 45, 60, 90, 120].map(m => `<option value="${m}" ${breakMin === m ? 'selected' : ''}>${m === 0 ? '0m' : (m >= 60 ? (m % 60 === 0 ? (m / 60) + 'j' : m + 'm') : m + 'm')}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-          </div>
-
-          ${plan.length === 0 ? `
-            <div class="py-6 text-center bg-pinkbrand-50/40 rounded-2xl border border-dashed border-pinkbrand-200 px-4">
-              <p class="text-xs font-semibold text-stone-500">Tambahkan mata pelajaran yang mau kamu pelajari untuk melihat pembagian jamnya ₊˚ʚɞ</p>
-            </div>
-          ` : `
-            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-stone-600 px-1">
-              <span>Rentang: <strong class="text-pinkbrand-600">${startTime} – ${endTime}</strong></span>
-              <span>Fokus: <strong class="text-stone-800">${formatHumanDuration(netStudyMin * 60)}</strong> • Total Istirahat: <strong class="text-amber-700">${breakCount}x jeda (${totalBreakMin} mnt)</strong></span>
-            </div>
-
-            <div class="space-y-2.5">
-              ${timeline.map(slot => {
-                if (slot.type === 'break') {
-                  const isMicro = slot.breakKind === 'micro';
-                  return `
-                    <div class="px-4 py-2 rounded-2xl ${isMicro ? 'bg-amber-50/60 border-amber-200' : 'bg-amber-50 border-amber-300'} border border-dashed flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2 text-amber-800">
-                        <i data-lucide="${isMicro ? 'sparkles' : 'coffee'}" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
-                        <span class="text-xs font-extrabold">${escapeHtml(slot.label)}</span>
-                      </div>
-                      <span class="px-2.5 py-0.5 rounded-full bg-white border border-amber-200 text-[11px] font-black text-amber-800 shrink-0">
-                        ${slot.slotStart} – ${slot.slotEnd} (${slot.durationMin} mnt)
-                      </span>
-                    </div>
-                  `;
-                }
-
-                const diffBadge = slot.difficulty === 'Sulit'
-                  ? 'bg-rose-100 text-rose-700'
-                  : (slot.difficulty === 'Sedang' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700');
-
-                return `
-                  <div class="p-3.5 sm:p-4 rounded-2xl border transition ${slot.done ? 'bg-stone-50 border-stone-200 opacity-70' : 'bg-pinkbrand-50/50 border-pinkbrand-200'} space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-6 h-6 rounded-full bg-pinkbrand-600 text-white text-xs font-black flex items-center justify-center shrink-0">
-                          ${slot.order}
-                        </span>
-                        <h4 class="font-display font-extrabold text-sm sm:text-base text-stone-800 truncate ${slot.done ? 'line-through' : ''}">
-                          ${escapeHtml(slot.subjectName)}
-                        </h4>
-                        <button type="button" onclick="openEditPlannerItemModal('${slot.id}')" class="p-1 rounded-lg text-pinkbrand-500 hover:text-pinkbrand-600 hover:bg-pinkbrand-100 transition shrink-0" title="Ubah nama mapel">
-                          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        </button>
-                      </div>
-
-                      <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="px-3 py-1 rounded-xl bg-pinkbrand-600 text-white font-display font-black text-xs shadow-2xs">
-                          ${slot.slotStart} – ${slot.slotEnd}
-                        </span>
-                        <button type="button" onclick="removePlannerItem('${slot.id}')" class="p-1 rounded-lg text-stone-400 hover:text-rose-600" title="Hapus">
-                          <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pinkbrand-100 text-pinkbrand-600">
-                        Blok ini: ${slot.partLabel} (Total ${slot.allocatedMinutes} mnt • ${slot.percentage}%)
-                      </span>
-                      <button type="button" onclick="cyclePlannerDifficulty('${slot.id}')" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${diffBadge} cursor-pointer" title="Klik untuk ubah tingkat kesulitan">
-                        Tingkat: ${slot.difficulty} ↻
-                      </button>
-                      <button type="button" onclick="cyclePlannerUrgency('${slot.id}')" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white text-pinkbrand-600 border border-pinkbrand-200 cursor-pointer" title="Klik untuk ubah urgensi">
-                        Urgensi: ${slot.urgency} ↻
-                      </button>
-                    </div>
-
-                    <p class="text-[11px] text-stone-600 leading-relaxed">
-                      ✧ ${slot.strategyTip}
-                    </p>
-
-                    <div class="pt-2 border-t border-pinkbrand-100 flex items-center justify-between gap-2">
-                      <label class="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 cursor-pointer">
-                        <input type="checkbox" ${slot.done ? 'checked' : ''} onchange="togglePlannerItemDone('${slot.id}')" class="w-4 h-4 rounded accent-pinkbrand-600">
-                        <span>Selesai</span>
-                      </label>
-                      <button type="button" onclick="startTimerFromPlanner('${escapeHtml(slot.subjectName).replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-pinkbrand-100 text-pinkbrand-600 border border-pinkbrand-200 text-xs font-extrabold transition">
-                        <i data-lucide="play" class="w-3 h-3 fill-current"></i> Mulai Timer
-                      </button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-
-            <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2 px-3 py-2 rounded-2xl bg-pinkbrand-50/80 border border-pinkbrand-200 text-[11px] font-semibold text-stone-600">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-pinkbrand-600 shrink-0"></i>
-                <span>
-                  ${breakCount === 0 && netStudyMin > 60
-                    ? 'Durasi jeda saat ini 0 menit. Tambahkan jeda istirahat supaya otak tidak cepat lelah ⋆˚꩜｡'
-                    : `Terjadwal ${breakCount}x jeda istirahat berkala (${totalBreakMin} mnt total) agar fokus tetap terjaga ✧`}
-                </span>
-              </div>
-              <button type="button" onclick="syncSmartPlanToTodayCalendar()" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl bg-pinkbrand-100 hover:bg-pinkbrand-200 text-pinkbrand-600 text-xs font-extrabold transition active:scale-95">
-                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
-                <span>Simpan ke Kalender Hari Ini</span>
-              </button>
-            </div>
-          `}
-
-          <form onsubmit="quickAddPlannerItemInline(event)" class="pt-3 border-t border-pinkbrand-100 flex flex-col sm:flex-row gap-2">
-            <input id="inline-sp-name" list="inline-sp-list" type="text" placeholder="Tambah mapel baru langsung di sini (misal: Fisika, Biologi)..." required class="flex-1 px-3.5 py-2 rounded-2xl bg-pinkbrand-50 border border-pinkbrand-200 focus:border-pinkbrand-500 focus:bg-white outline-none text-xs font-bold text-stone-800 placeholder:text-stone-400">
-            <datalist id="inline-sp-list">
-              ${appState.subjects.map(s => `<option value="${escapeHtml(s.name)}">`).join('')}
-            </datalist>
-            <div class="flex items-center gap-2">
-              <select id="inline-sp-diff" class="px-2.5 py-2 rounded-2xl bg-pinkbrand-50 border border-pinkbrand-200 text-xs font-bold text-stone-700 outline-none focus:border-pinkbrand-500" title="Tingkat Kesulitan">
-                <option value="Sulit">Sulit</option>
-                <option value="Sedang" selected>Sedang</option>
-                <option value="Mudah">Mudah</option>
-              </select>
-              <select id="inline-sp-urg" class="px-2.5 py-2 rounded-2xl bg-pinkbrand-50 border border-pinkbrand-200 text-xs font-bold text-stone-700 outline-none focus:border-pinkbrand-500" title="Prioritas">
-                <option value="Tinggi" selected>Prioritas Tinggi</option>
-                <option value="Sedang">Prioritas Sedang</option>
-                <option value="Rendah">Prioritas Rendah</option>
-              </select>
-              <button type="submit" class="px-4 py-2 rounded-2xl bg-pinkbrand-600 hover:bg-pinkbrand-500 text-white text-xs font-extrabold shadow-pink-sm transition active:scale-95 shrink-0">
-                + Tambah
-              </button>
-            </div>
-          </form>
-        </section>
-      `;
-    }
-
-    function updatePlannerTimeRange(field, val) {
-      if (!val) return;
-      if (!appState.smartPlanner) appState.smartPlanner = { startTime: '19:00', endTime: '21:30', breakMinutes: 15, items: [] };
-      appState.smartPlanner[field] = val;
-      saveState();
-      refreshCurrentView();
-    }
-
-    function updatePlannerBreakMinutes(val) {
-      const mins = Math.max(0, parseInt(val) || 0);
-      if (!appState.smartPlanner) appState.smartPlanner = { startTime: '19:00', endTime: '21:30', breakMinutes: 15, items: [] };
-      appState.smartPlanner.breakMinutes = mins;
-      saveState();
-      refreshCurrentView();
-    }
-
-    function openAddPlannerItemModal() {
-      const suggestions = appState.subjects.map(s => s.name);
-      openModal(`
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-display font-extrabold text-lg text-stone-800">Tambah Mapel ke Pembagi Waktu ✦</h3>
-          <button onclick="closeModal()" class="p-1.5 rounded-xl bg-pinkbrand-50 text-pinkbrand-600"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
-        <form onsubmit="saveNewPlannerItem(event)" class="space-y-3.5">
-          <div>
-            <label class="block text-xs font-bold text-stone-700 mb-1">Nama Mata Pelajaran</label>
-            <input id="sp-subj-input" list="sp-subj-list" type="text" placeholder="Contoh: Matematika, PKN, Fisika..." required class="w-full px-4 py-2.5 rounded-2xl bg-pinkbrand-50 border border-pinkbrand-200 text-sm font-semibold text-stone-800 outline-none focus:border-pinkbrand-500">
-            <datalist id="sp-subj-list">
-              ${suggestions.map(n => `<option value="${escapeHtml(n)}">`).join('')}
-            </datalist>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-stone-700 mb-1">Tingkat Kesulitan</label>
-              <select id="sp-diff-input" class="w-full px-3.5 py-2.5 rounded-2xl bg-pinkbrand-50 border border-pinkbrand-200 text-xs font-bold text-stone-800">
-                <option value="Sulit">Sulit (Butuh latihan ekstra)</option>
-                <option value="Sedang" selected>Sedang (Pemahaman & konsep)</option>
-                <option value="Mudah">Mudah (Review ringan)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-stone-700 mb-1">Tingkat Prioritas / Urgensi</label>
-              <select id="sp-urg-input" class="w-full px-3.5 py-2.5 rounded-2xl bg-pinkbrand-50 border border-pinkbrand-200 text-xs font-bold text-stone-800">
-                <option value="Tinggi" selected>Tinggi (Ujian / Deadline besok)</option>
-                <option value="Sedang">Sedang (Cicil materi)</option>
-                <option value="Rendah">Rendah (Baca santai)</option>
-              </select>
-            </div>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-pinkbrand-50 text-pinkbrand-600 font-bold text-xs">Batal</button>
-            <button type="submit" class="px-5 py-2.5 rounded-2xl bg-pinkbrand-600 text-white font-bold text-xs shadow-pink-sm">Hitung Porsi Waktu</button>
-          </div>
-        </form>
-      `);
-      setTimeout(() => document.getElementById('sp-subj-input')?.focus(), 50);
-    }
-
-    function saveNewPlannerItem(e) {
-      e.preventDefault();
-      const subjectName = document.getElementById('sp-subj-input').value.trim();
-      const difficulty = document.getElementById('sp-diff-input').value;
-      const urgency = document.getElementById('sp-urg-input').value;
-      if (!subjectName) return;
-      if (!appState.smartPlanner) appState.smartPlanner = { startTime: '19:00', endTime: '21:30', breakMinutes: 15, items: [] };
-      appState.smartPlanner.items.push({
-        id: 'sp_' + Date.now(),
-        subjectName,
-        difficulty,
-        urgency,
-        done: false
-      });
-      saveState();
-      closeModal();
-      refreshCurrentView();
-      showToast(`Porsi waktu untuk ${subjectName} berhasil dihitung! ₊˚ʚɞ`);
-    }
-
-    function importTomorrowScheduleToPlanner(tomorrowStr) {
-      const events = appState.events.filter(ev => ev.date === tomorrowStr);
-      if (events.length === 0) return;
-      const hardKeywords = ['matematika', 'mtl', 'pm', 'fisika', 'kimia'];
-      appState.smartPlanner.items = events.map((ev, idx) => {
-        const lower = ev.title.toLowerCase();
-        const isHard = hardKeywords.some(k => lower.includes(k));
-        return {
-          id: 'sp_' + Date.now() + '_' + idx,
-          subjectName: ev.title,
-          difficulty: isHard ? 'Sulit' : 'Sedang',
-          urgency: 'Tinggi',
-          done: false
-        };
-      });
-      saveState();
-      refreshCurrentView();
-      showToast('Jadwal besok otomatis dimasukkan & dibagi waktunya! ⋆˚꩜｡');
-    }
-
-    function cyclePlannerDifficulty(itemId) {
-      const order = ['Sulit', 'Sedang', 'Mudah'];
-      const item = appState.smartPlanner?.items?.find(x => x.id === itemId);
-      if (!item) return;
-      item.difficulty = order[(order.indexOf(item.difficulty) + 1) % order.length];
-      saveState();
-      refreshCurrentView();
-    }
-
-    function cyclePlannerUrgency(itemId) {
-      const order = ['Tinggi', 'Sedang', 'Rendah'];
-      const item = appState.smartPlanner?.items?.find(x => x.id === itemId);
-      if (!item) return;
-      item.urgency = order[(order.indexOf(item.urgency) + 1) % order.length];
-      saveState();
-      refreshCurrentView();
-    }
-
-    function togglePlannerItemDone(itemId) {
-      const item = appState.smartPlanner?.items?.find(x => x.id === itemId);
-      if (!item) return;
-      item.done = !item.done;
-      saveState();
-      refreshCurrentView();
-    }
-
-    function removePlannerItem(itemId) {
-      if (!appState.smartPlanner) return;
-      appState.smartPlanner.items = appState.smartPlanner.items.filter(x => x.id !== itemId);
-      saveState();
-      refreshCurrentView();
-    }
-
-    function quickAddPlannerItemInline(e) {
-      e.preventDefault();
-      const nameInput = document.getElementById('inline-sp-name');
-      const diffInput = document.getElementById('inline-sp-diff');
-      const urgInput = document.getElementById('inline-sp-urg');
-      const subjectName = (nameInput?.value || '').trim();
-      if (!subjectName) return;
-      if (!appState.smartPlanner) appState.smartPlanner = { startTime: '19:00', endTime: '21:30', breakMinutes: 15, items: [] };
-      appState.smartPlanner.items.push({
-        id: 'sp_' + Date.now(),
-        subjectName,
-        difficulty: diffInput?.value || 'Sedang',
-        urgency: urgInput?.value || 'Tinggi',
-        done: false
-      });
-      saveState();
-      refreshCurrentView();
-      showToast(`"${subjectName}" ditambahkan ke pembagi waktu! ₊˚ʚɞ`);
-    }
-
-    function openEditPlannerItemModal(itemId) {
-      const item = appState.smartPlanner?.items?.find(x => x.id === itemId);
-      if (!item) return;
-      openModal(`
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-display font-extrabold text-lg text-stone-800">Ubah Nama Mata Pelajaran ✎</h3>
-          <button onclick="closeModal()" class="p-1.5 rounded-xl bg-pinkbrand-50 text-pinkbrand-600"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
-        <form onsubmit="saveEditPlannerItem(event, '${itemId}')" class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-stone-700 mb-1.5">Nama Mata Pelajaran</label>
-            <input id="edit-sp-name-input" type="text" value="${escapeHtml(item.subjectName)}" required class="w-full px-4 py-2.5 rounded-2xl bg-pinkbrand-50 border border-pinkbrand-200 text-sm font-semibold text-stone-800 outline-none focus:border-pinkbrand-500">
-          </div>
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-pinkbrand-50 text-pinkbrand-600 font-bold text-xs">Batal</button>
-            <button type="submit" class="px-5 py-2.5 rounded-2xl bg-pinkbrand-600 text-white font-bold text-xs shadow-pink-sm">Simpan</button>
-          </div>
-        </form>
-      `);
-      setTimeout(() => {
-        const inp = document.getElementById('edit-sp-name-input');
-        if (inp) { inp.focus(); inp.select(); }
-      }, 50);
-    }
-
-    function saveEditPlannerItem(e, itemId) {
-      e.preventDefault();
-      const newName = document.getElementById('edit-sp-name-input')?.value.trim();
-      if (!newName) return;
-      const item = appState.smartPlanner?.items?.find(x => x.id === itemId);
-      if (item) {
-        item.subjectName = newName;
-        saveState();
-        closeModal();
-        refreshCurrentView();
-        showToast('Nama mata pelajaran diperbarui ✧');
-      }
-    }
-
-    function syncSmartPlanToTodayCalendar() {
-      const { plan } = calculateSmartStudyPlan();
-      if (!plan || plan.length === 0) return;
-      const todayStr = getTodayStr();
-      let addedCount = 0;
-      for (const slot of plan) {
-        const title = `Belajar ${slot.subjectName}`;
-        const alreadyExists = appState.events.some(ev => ev.date === todayStr && ev.title === title && ev.startTime === slot.slotStart);
-        if (!alreadyExists) {
-          appState.events.push({
-            id: 'ev_sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            title,
-            date: todayStr,
-            categoryId: 'cat_study',
-            startTime: slot.slotStart,
-            endTime: slot.slotEnd,
-            priority: slot.urgency,
-            description: `Target fokus ${slot.allocatedMinutes} menit (${slot.difficulty}). ${slot.strategyTip}`,
-            completed: Boolean(slot.done)
-          });
-          addedCount++;
-        }
-      }
-      saveState();
-      refreshCurrentView();
-      if (addedCount > 0) {
-        showToast(`${addedCount} sesi belajar berhasil dimasukkan ke Kalender Hari Ini! ✿`);
-      } else {
-        showToast('Semua jadwal belajar ini sudah ada di Kalender Hari Ini ✧');
-      }
-    }
-
-    function startTimerFromPlanner(subjectName) {
-      const lower = subjectName.toLowerCase();
-      let matched = appState.subjects.find(s => s.name.toLowerCase() === lower || s.name.toLowerCase().includes(lower) || lower.includes(s.name.toLowerCase()));
-      if (!matched) {
-        matched = { id: 'subj_' + Date.now(), name: subjectName, color: '#B66878', icon: 'book-open' };
-        appState.subjects.push(matched);
-        saveState();
-      }
-      switchTab('timer');
-      startOrResumeSubjectTimer(matched.id);
     }
 
     /*************************************************************************
@@ -5332,6 +5061,7 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
     function handleNoteImageSelected(e) {
       const file = e.target.files?.[0];
       if (!file) return;
+      e.target.value = '';
       const reader = new FileReader();
       reader.onload = function(evt) {
         const img = new Image();
@@ -5699,6 +5429,10 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
     }
 
     function deleteEvent(eventId) {
+      if (String(eventId).startsWith('ev_init_')) {
+        if (!Array.isArray(appState.dismissedInitialEventIds)) appState.dismissedInitialEventIds = [];
+        if (!appState.dismissedInitialEventIds.includes(eventId)) appState.dismissedInitialEventIds.push(eventId);
+      }
       appState.events = appState.events.filter(e => e.id !== eventId);
       saveState();
       if (currentTab === 'kalender') renderCalendarView();
@@ -6173,6 +5907,7 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
         }
         appState = mergeWithDefaults(parsed);
         saveState(true);
+        syncTimerLoopWithState();
         closeModal();
         switchTab('beranda');
         showToast('Seluruh data berhasil dipulihkan dari kode teks! ⋆˚꩜｡');
@@ -6199,14 +5934,17 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
       const a = document.createElement('a');
       a.href = url;
       a.download = `my-study-space-backup-${getTodayStr()}.json`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
       showToast('Backup JSON berhasil diunduh ✧');
     }
 
     function restoreJsonBackup(e) {
       const file = e.target.files?.[0];
       if (!file) return;
+      e.target.value = '';
       const reader = new FileReader();
       reader.onload = function(evt) {
         try {
@@ -6214,6 +5952,7 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
           if (!parsed || !Array.isArray(parsed.subjects)) throw new Error();
           appState = mergeWithDefaults(parsed);
           saveState(true);
+          syncTimerLoopWithState();
           closeModal();
           switchTab('beranda');
           showToast('Data berhasil dipulihkan ₊˚ʚɞ');
@@ -6235,8 +5974,10 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
       const a = document.createElement('a');
       a.href = url;
       a.download = `laporan-belajar-${getTodayStr()}.txt`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
       showToast('Laporan diekspor ✧');
     }
 
@@ -6268,7 +6009,6 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
     Object.assign(window, {
       dismissSplashScreen,
       switchTab,
-      renderPlannerTabView,
       renderKisiKisiView,
       openImportKisiKisiModal,
       fillSampleKisiKisiText,
@@ -6280,8 +6020,18 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
       saveKisiKisiItem,
       deleteKisiKisiItem,
       deleteKisiKisiSet,
-      confirmResetKisiKisiChecks,
+      confirmResetKisiKisi,
       executeResetKisiKisiChecks,
+      confirmDeleteKisiKisiSet,
+      executeDeleteKisiKisiSet,
+      updateKisiKisiSearch,
+      copyKisiKisiIndicator,
+      copyAllKisiKisiIndicators,
+      openKisiKisiRandomDrill,
+      markKisiItemDoneFromDrill,
+      openKisiKisiPracticeModal,
+      runKisiKisiPractice,
+      copyKisiPracticeText,
       openApiKeyModal,
       saveGeminiApiKey,
       openLearningEvaluatorModal,
@@ -6296,20 +6046,6 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
       deleteQuickNote,
       openSnbtEditModal,
       saveSnbtDate,
-      updatePlannerTimeRange,
-      updatePlannerBreakMinutes,
-      openAddPlannerItemModal,
-      saveNewPlannerItem,
-      importTomorrowScheduleToPlanner,
-      cyclePlannerDifficulty,
-      cyclePlannerUrgency,
-      togglePlannerItemDone,
-      removePlannerItem,
-      quickAddPlannerItemInline,
-      openEditPlannerItemModal,
-      saveEditPlannerItem,
-      syncSmartPlanToTodayCalendar,
-      startTimerFromPlanner,
       setMainTimerMode,
       handleMainStartClick,
       pauseActiveTimer,
@@ -6405,4 +6141,3 @@ ${rawText ? '\nTeks kisi-kisi:\n' + rawText : ''}`
   </script>
 </body>
 </html>
-```
