@@ -212,6 +212,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1.1)}@keyframes up{from{tra
 #code{display:block;width:100%;border:3px dashed var(--orchid);background:#fff;border-radius:18px;padding:17px 8px;margin:12px 0;font:900 clamp(27px,8vw,42px)/1 var(--disp);letter-spacing:.02em;color:var(--orchid);user-select:all;text-align:center}
 #dOrder .btn{width:100%;margin-bottom:10px}.warn{display:flex;gap:11px;background:var(--lilac);border-radius:14px;padding:13px;font-size:15px;line-height:1.45;margin-top:6px}.warn svg{width:26px;height:26px;flex:none;color:var(--orchid)}
 #oItems{font-size:15px;border-top:2px solid var(--ink);margin-top:14px;padding-top:10px}
+#pop{position:fixed;left:14px;bottom:14px;z-index:40;display:flex;align-items:flex-end;gap:0;pointer-events:none}#pop>*{pointer-events:auto}.ph{width:74px;height:74px;border-radius:50%;padding:0;border:3px solid var(--ink);background:var(--lime);box-shadow:0 5px 0 var(--ink);overflow:hidden;cursor:pointer;flex:none;order:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}.ph img{width:100%;height:100%;object-fit:cover;display:block}#pop.peek .ph{transform:translateY(44px) rotate(-8deg) scale(.8)}#pop.peek .ph:hover,#pop.peek .ph:focus-visible{transform:translateY(30px) rotate(-4deg) scale(.85)}.pb{order:1;position:relative;margin:0 0 50px -6px;max-width:min(300px,calc(100vw - 110px));background:var(--paper);border:3px solid var(--ink);border-radius:20px 20px 20px 6px;box-shadow:0 5px 0 var(--ink);padding:14px 38px 14px 16px;font-weight:600;line-height:1.45;transform-origin:0 100%;transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .2s}.pb::before{content:"";position:absolute;left:-12px;bottom:10px;width:18px;height:18px;background:inherit;border:solid var(--ink);border-width:0 0 3px 3px;transform:skewY(-30deg)}#pop.peek .pb{transform:scale(0);opacity:0;pointer-events:none}.px{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:var(--lime);font:800 13px/1 var(--body);cursor:pointer}#pop.in .ph{animation:hop .9s cubic-bezier(.3,1.6,.5,1)}#pop.in .pb{animation:pbIn .5s .35s both cubic-bezier(.3,1.6,.5,1)}@keyframes hop{0%{transform:translateY(110px) rotate(-20deg)}55%{transform:translateY(-14px) rotate(6deg)}75%{transform:translateY(4px) rotate(-3deg)}100%{transform:none}}@keyframes pbIn{0%{transform:scale(0) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}#pop.wig .ph{animation:wig 1.2s ease-in-out}@keyframes wig{0%,100%{rotate:0deg}20%{rotate:-10deg}40%{rotate:8deg}60%{rotate:-5deg}80%{rotate:3deg}}@media(max-width:640px){#pop{left:10px;bottom:10px}.ph{width:62px;height:62px}.pb{margin-bottom:42px;font-size:15px}}
 #dNote .db{display:grid;grid-template-columns:104px 1fr;gap:6px 16px;align-items:center}#dNote img{width:104px;height:104px;border-radius:50%;background:var(--lime);border:2px solid var(--ink)}#dNote h3{font-size:20px;margin-bottom:6px}#dNote .pay{grid-column:1/-1;margin:8px 0 0;padding:12px 0 0;border-color:var(--sand)}#dNote .pay b{color:var(--orchid)}#dNote .btn{grid-column:1/-1;margin-top:12px}
 #toast{pointer-events:none;position:fixed;inset:auto 0 24px;margin:auto;width:max-content;max-width:calc(100vw - 32px);border:0;border-radius:99px;background:var(--ink);color:var(--cream);padding:12px 22px;font-weight:600;text-align:center}
 </style>
@@ -221,6 +222,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.9,.3,1.1)}@keyframes up{from{tra
   <p>Salin kode ini, lalu tempel di chat WhatsApp admin.</p><output id="code"></output>
   <button class="btn pink" id="copy">1. Salin kode</button><a class="btn" id="wa" target="_blank" rel="noopener">2. Buka WhatsApp admin</a><p id="waMsg" role="status" style="text-align:center;font-size:15px"></p>
   <div class="warn"><svg aria-hidden="true"><use href="#s-lock"/></svg><span data-s="notice"></span></div><div id="oItems"></div></div></dialog>
+<aside id="pop" hidden aria-live="polite"><div class="pb" role="status"><button class="px" aria-label="Tutup info">x</button><p id="popT"></p></div><button class="ph" aria-label="Info dari toko"><img src="face.webp" alt=""></button></aside>
 <dialog id="dNote" aria-labelledby="noT"><div class="db"><img src="face.webp" alt=""><div><h3 id="noT" data-s="noticeTitle"></h3><p data-s="notice"></p></div><div class="pay"></div><button class="btn pink" data-x>Oke, mengerti</button></div></dialog>
 <div id="toast" popover="manual" role="status"></div>
 <script>
@@ -410,6 +412,23 @@ else {
   if (calm) load0(); else { $('#bub').textContent = ' '; setTimeout(() => { if (gone) return; let n = 0; const b = $('#bub'); ty = setInterval(() => { const f = full(); b.textContent = f.slice(0, ++n); if (n >= f.length) { clearInterval(ty); au = setTimeout(bye, 3200); } }, 42); }, 2500); }
 }
 async function load0() { await new Promise(r => setTimeout(r, 900)); const b = $('#bub'); if (b) b.textContent = (S || {}).introText || 'Haii, selamat datang!'; }
+
+/* info pop up dari maskot, diatur dari AD */
+const pop = $('#pop'); let popSeen = '', popT = 0, popIdle = 0;
+const popKey = () => 'pb_info_' + (S.infoText || '').length + '_' + [...(S.infoText || '')].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
+function popShow() { if (!S || !S.infoOn || !S.infoText || $('dialog[open]') || $('#intro')) return false;
+  $('#popT').textContent = S.infoText; pop.hidden = false; pop.classList.remove('peek', 'in'); void pop.offsetWidth; pop.classList.add('in');
+  try { sessionStorage.setItem(popKey(), '1'); } catch {} popSeen = popKey(); return true; }
+function popPeek() { pop.classList.remove('in'); pop.classList.add('peek'); }
+function popSync() { if (!S) return; const on = S.infoOn && S.infoText; if (!on) { pop.hidden = true; return; }
+  if (popSeen && popSeen !== popKey()) popSeen = '';
+  let done = !!popSeen; try { done = done || !!sessionStorage.getItem(popKey()); } catch {}
+  if (done) { if (pop.hidden) { $('#popT').textContent = S.infoText; pop.hidden = false; popPeek(); } else $('#popT').textContent = S.infoText; } }
+setInterval(() => { if (!S || !S.infoOn || !S.infoText || document.hidden) return; popSync(); let done = !!popSeen; try { done = done || !!sessionStorage.getItem(popKey()); } catch {} if (done) return;
+  popT++; popIdle++; const w = S.infoMode === 'diam' ? +S.infoWait || 15 : 2; if ((S.infoMode === 'diam' ? popIdle : popT) >= w) popShow(); }, 1000);
+['scroll', 'pointerdown', 'keydown', 'touchstart', 'mousemove'].forEach(ev => addEventListener(ev, () => { popIdle = 0; }, { passive: true }));
+pop.querySelector('.px').onclick = popPeek;
+pop.querySelector('.ph').onclick = () => { if (pop.classList.contains('peek')) { pop.classList.remove('peek'); pop.classList.add('wig'); setTimeout(() => pop.classList.remove('wig'), 1200); } else popPeek(); };
 load(); setInterval(() => document.hidden || load(), 20000); document.addEventListener('visibilitychange', () => document.hidden || load()); window.demoChanged = load;
 }
 </script>

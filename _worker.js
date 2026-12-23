@@ -10,6 +10,7 @@ const DEF = {
   noticeTitle: 'Bayar hanya lewat jalur resmi',
   notice: 'Jangan transfer ke nomor atau rekening di luar yang disebut admin resmi. Admin resmi hanya yang terbuka dari tombol WhatsApp di toko ini.',
   pay: '', steps: 'Pilih barang, lalu pencet Buy atau masukkan ke keranjang.\nSalin kode pesanan yang muncul.\nTempel kode itu di chat WhatsApp admin.\nTunggu admin cek, baru bayar ke rekening resmi.',
+  infoOn: false, infoText: '', infoMode: 'buka', infoWait: '15',
   ig: '', tiktok: '', foot: 'Barang thrift sudah dicek sebelum dipajang. Tanya dulu kalau ragu soal ukuran atau kondisi.', prefix: 'PB',
 };
 const str = (v, n) => String(v == null ? '' : v).slice(0, n).trim();
@@ -27,6 +28,7 @@ function cleanSettings(b, demo) {
   }
   o.name = str(o.name, 40) || DEF.name;
   o.promoPct = int(b.promoPct, 0, 95);
+  o.infoText = str(o.infoText, 300); o.infoMode = o.infoMode === 'diam' ? 'diam' : 'buka'; o.infoWait = int(b.infoWait ?? DEF.infoWait, 5, 120);
   let wa = String(o.wa).replace(/\D/g, ''); if (wa.startsWith('0')) wa = '62' + wa.slice(1); else if (wa.startsWith('8')) wa = '62' + wa;
   o.wa = wa.slice(0, 16);
   o.prefix = o.prefix.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) || 'PB';
