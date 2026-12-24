@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs>
+<linearGradient id="kBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3BFC9"/><stop offset="1" stop-color="#D98B9C"/></linearGradient>
+<linearGradient id="kCover" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFCFA"/><stop offset="1" stop-color="#FBE9EA"/></linearGradient>
+<linearGradient id="kLoop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D47F91"/><stop offset="1" stop-color="#B95F74"/></linearGradient>
+</defs><rect width="1024" height="1024" fill="url(#kBg)"/><g transform="translate(512 512) scale(1.1) rotate(-8) translate(-509 -510)">
+<rect x="296" y="222" width="466" height="612" rx="54" fill="#B4596D" opacity=".28" transform="translate(12 26)"/>
+<rect x="296" y="222" width="466" height="612" rx="54" fill="#C9798A"/>
+<rect x="296" y="210" width="452" height="606" rx="50" fill="#FFFFFF"/>
+<rect x="276" y="196" width="466" height="612" rx="54" fill="url(#kCover)"/>
+<path d="M330 196 H350 V808 H330 A54 54 0 0 1 276 754 V250 A54 54 0 0 1 330 196 Z" fill="#D98B9C"/>
+<rect x="276" y="424" width="466" height="52" fill="#E3A0AE"/>
+<rect x="244" y="262" width="84" height="24" rx="12" fill="#8E4355"/><rect x="244" y="262" width="84" height="11" rx="5.5" fill="#B96A7C"/><rect x="244" y="614" width="84" height="24" rx="12" fill="#8E4355"/><rect x="244" y="614" width="84" height="11" rx="5.5" fill="#B96A7C"/><rect x="244" y="698" width="84" height="24" rx="12" fill="#8E4355"/><rect x="244" y="698" width="84" height="11" rx="5.5" fill="#B96A7C"/>
+<g transform="translate(530 450) scale(.98)"><path d="M-30 20 C-62 90 -98 160 -150 224 L-88 222 L-58 268 C-20 196 6 110 16 30 Z" fill="#C56F83"/><g transform="scale(-1 1)"><path d="M-30 20 C-62 90 -98 160 -150 224 L-88 222 L-58 268 C-20 196 6 110 16 30 Z" fill="#C56F83"/></g><path d="M-14 -34 C-70 -150 -190 -190 -246 -140 C-290 -98 -286 62 -240 104 C-186 146 -76 96 -14 34 Z" fill="url(#kLoop)"/><path d="M-40 -14 C-96 -78 -160 -104 -196 -80 C-222 -60 -220 26 -192 48 C-156 68 -92 44 -40 14 Z" fill="#9E4F61"/><g transform="scale(-1 1)"><path d="M-14 -34 C-70 -150 -190 -190 -246 -140 C-290 -98 -286 62 -240 104 C-186 146 -76 96 -14 34 Z" fill="url(#kLoop)"/><path d="M-40 -14 C-96 -78 -160 -104 -196 -80 C-222 -60 -220 26 -192 48 C-156 68 -92 44 -40 14 Z" fill="#9E4F61"/></g>
+<rect x="-46" y="-52" width="92" height="104" rx="34" fill="#D98B9C"/><path d="M-16 -26 C-22 -8 -22 8 -16 26" stroke="#B95F74" stroke-width="9" stroke-linecap="round" fill="none"/></g></g></svg>

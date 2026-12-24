@@ -168,96 +168,88 @@
       font-weight: 600;
     }
 
-    @keyframes mascotFloat {
-      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
-      50% { transform: translateY(-9px) rotate(1.5deg); }
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #FDF0F2;
+      transition: opacity .45s ease, visibility .45s;
     }
-    @keyframes sparkleTwinkle {
-      0%, 100% { opacity: 0.4; transform: scale(0.85); }
-      50% { opacity: 1; transform: scale(1.15); }
+    #splash-screen.sp-hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
-    .mascot-float {
-      animation: mascotFloat 2.8s ease-in-out infinite;
+    /* Ukuran & posisi sama dengan ikon splash bawaan Android (288dp, di tengah) */
+    #splash-screen .sp-art {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 288px;
+      height: 288px;
+      margin: -144px 0 0 -144px;
+      animation: spArt .7s cubic-bezier(.2, .8, .2, 1) both;
     }
-    .sparkle-twinkle {
-      animation: sparkleTwinkle 1.8s ease-in-out infinite;
+    #splash-screen .sp-text {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(50% + 112px);
+      text-align: center;
+      animation: spText .6s .2s ease-out both;
+    }
+    #splash-screen .sp-word {
+      display: block;
+      height: 54px;
+      margin: 0 auto;
+    }
+    #splash-screen p {
+      margin: 10px 0 0;
+      font: 600 14px/1.4 "Plus Jakarta Sans", system-ui, sans-serif;
+      color: #9A6470;
+    }
+    @keyframes spArt {
+      from { transform: none; }
+      to { transform: translateY(-28px); }
+    }
+    @keyframes spText {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #splash-screen .sp-art, #splash-screen .sp-text { animation-duration: .01s; animation-delay: 0s; }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-pinkbrand-200 selection:text-pinkbrand-600">
 
-  <!-- CUTE PINK MASCOT SPLASH SCREEN -->
-  <div id="splash-screen" class="fixed inset-0 z-50 bg-gradient-to-b from-[#FFF5F7] via-[#FCE8EC] to-[#FFF8F9] flex flex-col items-center justify-center p-6 text-center transition-opacity duration-500">
-    <div class="max-w-xs w-full flex flex-col items-center">
-      <div class="relative mb-5 mascot-float">
-        <span class="absolute -top-2 -left-3 text-pinkbrand-500 text-lg sparkle-twinkle">✦</span>
-        <span class="absolute top-3 -right-4 text-pinkbrand-600 text-sm sparkle-twinkle" style="animation-delay: 0.5s;">⋆˚꩜｡</span>
-        <span class="absolute -bottom-1 -left-4 text-pinkbrand-400 text-sm sparkle-twinkle" style="animation-delay: 0.9s;">₊˚ʚɞ</span>
-
-        <svg class="w-36 h-36 drop-shadow-[0_12px_20px_rgba(182,104,120,0.22)]" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M58 76 C44 34, 74 24, 84 64 Z" fill="#EFC3CA" stroke="#B66878" stroke-width="5" stroke-linejoin="round"/>
-          <path d="M63 68 C55 44, 71 39, 77 62 Z" fill="#FCE8EC"/>
-          <path d="M142 76 C156 34, 126 24, 116 64 Z" fill="#EFC3CA" stroke="#B66878" stroke-width="5" stroke-linejoin="round"/>
-          <path d="M137 68 C145 44, 129 39, 123 62 Z" fill="#FCE8EC"/>
-          <ellipse cx="100" cy="112" rx="64" ry="54" fill="#FFF5F7" stroke="#B66878" stroke-width="5"/>
-          <path d="M126 56 C114 46, 112 66, 126 62 Z" fill="#C98895" stroke="#B66878" stroke-width="3.5" stroke-linejoin="round"/>
-          <path d="M136 56 C148 46, 150 66, 136 62 Z" fill="#C98895" stroke="#B66878" stroke-width="3.5" stroke-linejoin="round"/>
-          <circle cx="131" cy="59" r="5" fill="#B66878"/>
-          <circle cx="77" cy="108" r="8.5" fill="#3D242B"/>
-          <circle cx="74.5" cy="105" r="3" fill="#FFFFFF"/>
-          <circle cx="80" cy="111" r="1.4" fill="#FFFFFF"/>
-          <circle cx="123" cy="108" r="8.5" fill="#3D242B"/>
-          <circle cx="120.5" cy="105" r="3" fill="#FFFFFF"/>
-          <circle cx="126" cy="111" r="1.4" fill="#FFFFFF"/>
-          <ellipse cx="62" cy="121" rx="10" ry="6" fill="#EFC3CA" opacity="0.85"/>
-          <ellipse cx="138" cy="121" rx="10" ry="6" fill="#EFC3CA" opacity="0.85"/>
-          <path d="M91 122 Q95.5 128 100 122 Q104.5 128 109 122" stroke="#B66878" stroke-width="4" stroke-linecap="round" fill="none"/>
-          <rect x="64" y="144" width="72" height="34" rx="9" fill="#C98895" stroke="#B66878" stroke-width="4.5"/>
-          <line x1="100" y1="145" x2="100" y2="177" stroke="#FFF5F7" stroke-width="3"/>
-          <path d="M82 157 L84 161 L88 162 L84 163 L82 167 L80 163 L76 162 L80 161 Z" fill="#FFF5F7"/>
-          <circle cx="118" cy="162" r="3.5" fill="#FCE8EC"/>
-          <ellipse cx="64" cy="158" rx="9" ry="7" fill="#FFF5F7" stroke="#B66878" stroke-width="4"/>
-          <ellipse cx="136" cy="158" rx="9" ry="7" fill="#FFF5F7" stroke="#B66878" stroke-width="4"/>
-        </svg>
-      </div>
-
-      <span class="px-3 py-1 rounded-full bg-white/80 border border-pinkbrand-200 text-pinkbrand-600 text-[11px] font-extrabold tracking-wider uppercase mb-2 shadow-pink-sm">
-        ⋆˚꩜｡ Study Planner ₊˚ʚɞ
-      </span>
-
-      <h1 class="font-display font-black text-3xl text-stone-800 tracking-tight">
-        My Study Space
-      </h1>
-      <p class="text-xs font-semibold text-pinkbrand-600 mt-1">
-        Tenang, fokus &amp; teratur ✧
-      </p>
-
-      <div class="w-44 h-2 rounded-full bg-white border border-pinkbrand-200 overflow-hidden mt-4 shadow-inner">
-        <div id="splash-progress-bar" class="h-full rounded-full bg-gradient-to-r from-pinkbrand-500 to-pinkbrand-600 transition-all duration-700" style="width: 30%"></div>
-      </div>
-
-      <button type="button" onclick="dismissSplashScreen()" class="mt-4 px-5 py-2 rounded-2xl bg-white/90 hover:bg-white text-pinkbrand-600 border border-pinkbrand-200 text-xs font-extrabold shadow-pink-sm transition active:scale-95">
-        Masuk ✧
-      </button>
+  <!-- SPLASH SCREEN: CSS & gambar sendiri (tanpa Tailwind / font online) -->
+  <div id="splash-screen" onclick="dismissSplashScreen()">
+    <svg class="sp-art" viewBox="-140 -140 1304 1304" aria-hidden="true"><defs>
+<linearGradient id="kBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3BFC9"/><stop offset="1" stop-color="#D98B9C"/></linearGradient>
+<linearGradient id="kCover" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFCFA"/><stop offset="1" stop-color="#FBE9EA"/></linearGradient>
+<linearGradient id="kLoop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D47F91"/><stop offset="1" stop-color="#B95F74"/></linearGradient>
+</defs><g transform="translate(512 512) scale(1.1) rotate(-8) translate(-509 -510)">
+<rect x="296" y="222" width="466" height="612" rx="54" fill="#B4596D" opacity=".28" transform="translate(12 26)"/>
+<rect x="296" y="222" width="466" height="612" rx="54" fill="#C9798A"/>
+<rect x="296" y="210" width="452" height="606" rx="50" fill="#FFFFFF"/>
+<rect x="276" y="196" width="466" height="612" rx="54" fill="url(#kCover)"/>
+<path d="M330 196 H350 V808 H330 A54 54 0 0 1 276 754 V250 A54 54 0 0 1 330 196 Z" fill="#D98B9C"/>
+<rect x="276" y="424" width="466" height="52" fill="#E3A0AE"/>
+<rect x="244" y="262" width="84" height="24" rx="12" fill="#8E4355"/><rect x="244" y="262" width="84" height="11" rx="5.5" fill="#B96A7C"/><rect x="244" y="614" width="84" height="24" rx="12" fill="#8E4355"/><rect x="244" y="614" width="84" height="11" rx="5.5" fill="#B96A7C"/><rect x="244" y="698" width="84" height="24" rx="12" fill="#8E4355"/><rect x="244" y="698" width="84" height="11" rx="5.5" fill="#B96A7C"/>
+<g transform="translate(530 450) scale(.98)"><path d="M-30 20 C-62 90 -98 160 -150 224 L-88 222 L-58 268 C-20 196 6 110 16 30 Z" fill="#C56F83"/><g transform="scale(-1 1)"><path d="M-30 20 C-62 90 -98 160 -150 224 L-88 222 L-58 268 C-20 196 6 110 16 30 Z" fill="#C56F83"/></g><path d="M-14 -34 C-70 -150 -190 -190 -246 -140 C-290 -98 -286 62 -240 104 C-186 146 -76 96 -14 34 Z" fill="url(#kLoop)"/><path d="M-40 -14 C-96 -78 -160 -104 -196 -80 C-222 -60 -220 26 -192 48 C-156 68 -92 44 -40 14 Z" fill="#9E4F61"/><g transform="scale(-1 1)"><path d="M-14 -34 C-70 -150 -190 -190 -246 -140 C-290 -98 -286 62 -240 104 C-186 146 -76 96 -14 34 Z" fill="url(#kLoop)"/><path d="M-40 -14 C-96 -78 -160 -104 -196 -80 C-222 -60 -220 26 -192 48 C-156 68 -92 44 -40 14 Z" fill="#9E4F61"/></g>
+<rect x="-46" y="-52" width="92" height="104" rx="34" fill="#D98B9C"/><path d="M-16 -26 C-22 -8 -22 8 -16 26" stroke="#B95F74" stroke-width="9" stroke-linecap="round" fill="none"/></g></g></svg>
+    <div class="sp-text">
+      <svg class="sp-word" viewBox="0 -1438 5809 1474" aria-label="Kiora."><path fill="#9E4F61" d="M465 -169Q460 -146 468 -132Q477 -118 499 -111L548 -98Q567 -91 578 -80Q590 -69 590 -49Q590 -27 572 -14Q554 0 522 0H69Q34 0 22 -12Q10 -25 10 -44Q10 -65 24 -78Q37 -91 58 -97L114 -109Q141 -116 156 -132Q171 -149 182 -181Q192 -217 210 -282Q228 -348 251 -432Q274 -516 299 -610Q324 -703 348 -797Q373 -891 395 -976Q417 -1060 433 -1127Q449 -1194 457 -1231Q463 -1258 455 -1272Q447 -1286 424 -1292L372 -1305Q351 -1312 341 -1322Q331 -1333 331 -1350Q331 -1373 351 -1386Q371 -1400 406 -1400H862Q890 -1400 902 -1388Q915 -1377 915 -1357Q915 -1336 901 -1325Q887 -1314 861 -1304L805 -1289Q782 -1284 767 -1270Q752 -1256 743 -1226Q731 -1186 711 -1116Q691 -1045 666 -954Q642 -863 616 -764Q590 -666 564 -570Q539 -474 518 -391Q497 -308 483 -250Q469 -191 465 -169ZM717 -713 936 -908 1179 -274Q1198 -222 1218 -195Q1237 -168 1270 -168Q1289 -168 1304 -178Q1319 -189 1334 -208Q1359 -229 1383 -222Q1397 -218 1404 -202Q1412 -185 1400 -157Q1377 -101 1336 -60Q1296 -19 1243 4Q1190 26 1130 26Q1051 26 1008 -12Q966 -50 936 -135ZM482 -403 452 -493 1197 -1266Q1254 -1324 1300 -1360Q1347 -1396 1392 -1412Q1436 -1428 1484 -1428Q1555 -1428 1593 -1388Q1631 -1348 1625 -1288Q1620 -1223 1578 -1191Q1535 -1159 1473 -1159Q1431 -1159 1398 -1171Q1366 -1183 1326 -1183Q1286 -1183 1243 -1161Q1200 -1139 1153 -1089ZM1890 -293Q1863 -217 1870 -187Q1878 -157 1902 -157Q1917 -157 1934 -166Q1950 -175 1973 -197Q1992 -214 2004 -218Q2017 -222 2028 -216Q2042 -209 2042 -190Q2043 -171 2028 -142Q1988 -67 1910 -22Q1832 23 1733 23Q1658 23 1622 -8Q1585 -40 1584 -99Q1583 -158 1612 -240L1756 -630Q1784 -705 1776 -735Q1769 -765 1744 -765Q1729 -765 1712 -756Q1696 -748 1672 -725Q1654 -709 1642 -705Q1629 -701 1618 -707Q1604 -714 1604 -733Q1603 -752 1618 -780Q1658 -855 1735 -900Q1812 -946 1909 -946Q1977 -946 2014 -915Q2051 -884 2056 -823Q2060 -762 2028 -674ZM1979 -1106Q1901 -1106 1860 -1146Q1819 -1185 1823 -1242Q1826 -1288 1854 -1328Q1883 -1367 1932 -1392Q1981 -1416 2047 -1416Q2129 -1416 2167 -1376Q2205 -1336 2200 -1279Q2198 -1231 2169 -1192Q2140 -1152 2092 -1129Q2043 -1106 1979 -1106ZM2798 -948Q2938 -946 3035 -886Q3132 -827 3174 -720Q3215 -612 3188 -463Q3167 -353 3115 -262Q3063 -171 2986 -106Q2908 -42 2811 -8Q2714 26 2603 24Q2465 22 2369 -37Q2273 -96 2232 -204Q2191 -312 2217 -460Q2238 -571 2290 -662Q2342 -753 2418 -818Q2495 -882 2592 -916Q2688 -950 2798 -948ZM2600 -81Q2636 -77 2671 -90Q2706 -103 2738 -134Q2771 -164 2799 -211Q2827 -258 2850 -321Q2874 -384 2891 -462Q2918 -584 2914 -666Q2911 -749 2882 -792Q2853 -836 2801 -842Q2765 -847 2731 -834Q2697 -820 2665 -790Q2633 -759 2605 -712Q2577 -666 2554 -603Q2531 -540 2514 -461Q2487 -340 2490 -258Q2493 -175 2522 -132Q2550 -88 2600 -81ZM3380 -707Q3366 -714 3366 -733Q3365 -752 3380 -780Q3407 -830 3452 -868Q3496 -905 3553 -926Q3610 -946 3674 -946Q3733 -946 3764 -918Q3796 -891 3796 -838Q3796 -798 3780 -746Q3763 -694 3741 -638Q3719 -582 3701 -530Q3683 -477 3680 -437L3662 -440Q3697 -565 3747 -660Q3797 -755 3856 -818Q3914 -882 3976 -914Q4039 -946 4097 -946Q4180 -946 4223 -898Q4266 -849 4263 -769Q4261 -705 4236 -658Q4212 -612 4174 -588Q4135 -564 4091 -564Q4041 -564 4019 -586Q3997 -608 3997 -636Q3997 -660 4004 -682Q4012 -704 4012 -727Q4012 -750 4000 -764Q3989 -777 3967 -777Q3930 -777 3884 -734Q3839 -692 3791 -604Q3743 -517 3699 -381Q3675 -311 3664 -269Q3654 -227 3654 -192Q3654 -164 3666 -150Q3678 -135 3690 -122Q3702 -108 3702 -80Q3702 -51 3674 -27Q3646 -3 3592 10Q3537 24 3455 24Q3398 24 3371 0Q3344 -24 3344 -72Q3345 -119 3369 -187L3520 -630Q3546 -705 3538 -735Q3531 -765 3506 -765Q3492 -765 3476 -756Q3459 -748 3435 -725Q3416 -709 3404 -705Q3391 -701 3380 -707ZM5159 -292Q5139 -214 5146 -184Q5153 -155 5175 -155Q5191 -155 5206 -164Q5222 -173 5246 -195Q5265 -211 5277 -215Q5289 -219 5301 -213Q5315 -206 5315 -187Q5315 -168 5300 -139Q5261 -65 5185 -20Q5109 24 5026 24Q4957 24 4925 -10Q4893 -45 4893 -108Q4893 -131 4896 -158Q4900 -186 4908 -223Q4915 -260 4929 -310Q4943 -360 4964 -429L4985 -380Q4940 -253 4868 -162Q4795 -72 4706 -24Q4617 24 4522 24Q4405 24 4342 -52Q4279 -129 4296 -289Q4306 -388 4346 -483Q4387 -578 4454 -662Q4521 -746 4610 -810Q4700 -874 4809 -910Q4918 -946 5041 -946Q5145 -946 5213 -932Q5281 -917 5314 -892Q5346 -868 5343 -837Q5340 -811 5325 -798Q5310 -786 5294 -773Q5278 -760 5271 -733ZM4576 -296Q4566 -202 4588 -164Q4611 -126 4652 -126Q4691 -126 4735 -158Q4779 -189 4824 -246Q4868 -303 4908 -378Q4947 -454 4977 -543Q5007 -632 5022 -728Q5032 -788 5018 -816Q5005 -843 4970 -843Q4916 -843 4863 -812Q4810 -780 4762 -725Q4714 -670 4674 -600Q4635 -530 4610 -452Q4584 -374 4576 -296ZM5579 18Q5505 18 5465 -20Q5425 -58 5429 -115Q5432 -161 5460 -200Q5489 -240 5539 -264Q5589 -287 5655 -287Q5732 -287 5768 -248Q5803 -209 5799 -150Q5797 -105 5769 -67Q5741 -29 5692 -6Q5644 18 5579 18Z"/></svg>
+      <p>Ruang belajarmu</p>
     </div>
   </div>
   <script>
-    (function() {
-      var bar = document.getElementById('splash-progress-bar');
-      if (bar) {
-        setTimeout(function() { bar.style.width = '75%'; }, 80);
-        setTimeout(function() { bar.style.width = '100%'; }, 650);
-      }
-      setTimeout(function() {
-        var sp = document.getElementById('splash-screen');
-        if (sp && sp.dataset.dismissed !== 'true') {
-          sp.dataset.dismissed = 'true';
-          sp.style.opacity = '0';
-          sp.style.pointerEvents = 'none';
-          setTimeout(function() { sp.classList.add('hidden'); }, 500);
-        }
-      }, 1500);
-    })();
+    // Cadangan: splash tetap tertutup walaupun skrip utama gagal dimuat.
+    setTimeout(function() {
+      var sp = document.getElementById('splash-screen');
+      if (sp) sp.classList.add('sp-hide');
+    }, 4000);
   </script>
 
   <!-- TOP HEADER -->
@@ -831,28 +823,11 @@
     }
 
     function dismissSplashScreen() {
-      const splash = document.getElementById('splash-screen');
-      if (!splash || splash.dataset.dismissed === 'true') return;
-      splash.dataset.dismissed = 'true';
-      splash.classList.add('opacity-0', 'pointer-events-none');
-      setTimeout(() => {
-        splash.classList.add('hidden');
-      }, 500);
+      document.getElementById('splash-screen')?.classList.add('sp-hide');
     }
 
     function runSplashSequence() {
-      const bar = document.getElementById('splash-progress-bar');
-      if (bar) {
-        requestAnimationFrame(() => {
-          bar.style.width = '75%';
-        });
-        setTimeout(() => {
-          bar.style.width = '100%';
-        }, 650);
-      }
-      setTimeout(() => {
-        dismissSplashScreen();
-      }, 1450);
+      setTimeout(dismissSplashScreen, 1600);
     }
 
     async function ensureFirebaseAuth() {
@@ -3771,10 +3746,11 @@ ${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Var
     }
 
     /*************************************************************************
-     * 4B. GRADES & REPORT TRACKER (NILAI KD, UJIAN SEMESTER & RAPOR)
+     * 4B. GRADES & REPORT TRACKER (NILAI UKD, UJIAN SEMESTER & RAPOR)
      *************************************************************************/
     const GRADE_CATEGORIES = [
-      { id: 'KD', label: 'KD', badgeBg: 'bg-pinkbrand-100 text-pinkbrand-600', icon: 'file-check-2' },
+      // ID tetap 'KD' agar nilai yang sudah tersimpan tidak hilang; yang tampil 'UKD'.
+      { id: 'KD', label: 'UKD', badgeBg: 'bg-pinkbrand-100 text-pinkbrand-600', icon: 'file-check-2' },
       { id: 'UAS', label: 'Ujian Akhir Semester', badgeBg: 'bg-amber-100 text-amber-800', icon: 'graduation-cap' },
       { id: 'RAPORT', label: 'Nilai Rapor', badgeBg: 'bg-emerald-100 text-emerald-700', icon: 'award' }
     ];
@@ -3820,7 +3796,7 @@ ${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Var
                     <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Semua Kelas & Semester
                   </button>
                   <h2 class="font-display font-black text-xl sm:text-2xl text-stone-800">${escapeHtml(term.name)} ⋆˚꩜｡</h2>
-                  <p class="text-xs text-stone-500 mt-0.5">Rekap nilai KD, Ujian Akhir Semester, dan Nilai Rapor</p>
+                  <p class="text-xs text-stone-500 mt-0.5">Rekap nilai UKD, Ujian Akhir Semester, dan Nilai Rapor</p>
                 </div>
 
                 <button onclick="openGradeEntryModal('${term.id}', '${filterCat !== 'ALL' ? filterCat : 'KD'}')" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-pinkbrand-600 hover:bg-pinkbrand-500 text-white font-extrabold text-sm shadow-pink-md transition active:scale-95">
@@ -3831,7 +3807,7 @@ ${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Var
 
               <div class="grid grid-cols-3 gap-2.5 mt-4 pt-4 border-t border-pinkbrand-100">
                 <div class="p-3 rounded-2xl bg-pinkbrand-50/80 border border-pinkbrand-200 text-center">
-                  <span class="text-[10px] sm:text-xs font-extrabold text-pinkbrand-600 block">Rata-rata KD</span>
+                  <span class="text-[10px] sm:text-xs font-extrabold text-pinkbrand-600 block">Rata-rata UKD</span>
                   <div class="font-display font-black text-lg sm:text-xl text-stone-800 mt-0.5">${calcAverageScore(kdGrades) || '-'}</div>
                   <span class="text-[10px] text-stone-500">${kdGrades.length} nilai</span>
                 </div>
@@ -3853,7 +3829,7 @@ ${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Var
                 Semua (${termGrades.length})
               </button>
               <button onclick="setGradeCategoryFilter('KD')" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold transition ${filterCat === 'KD' ? 'bg-pinkbrand-600 text-white shadow-pink-sm' : 'bg-white text-pinkbrand-600 border border-pinkbrand-200'}">
-                KD (${kdGrades.length})
+                UKD (${kdGrades.length})
               </button>
               <button onclick="setGradeCategoryFilter('UAS')" class="px-3.5 py-2 rounded-2xl text-xs font-extrabold transition ${filterCat === 'UAS' ? 'bg-pinkbrand-600 text-white shadow-pink-sm' : 'bg-white text-pinkbrand-600 border border-pinkbrand-200'}">
                 Ujian Akhir Semester (${uasGrades.length})
@@ -3867,7 +3843,7 @@ ${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Var
               ${filteredList.length === 0 ? `
                 <div class="py-10 text-center bg-pinkbrand-50/60 rounded-2xl border border-dashed border-pinkbrand-200 px-4 space-y-2">
                   <p class="text-sm font-bold text-stone-700">Belum ada catatan nilai di kategori ini ✎</p>
-                  <p class="text-xs text-stone-500">Klik tombol <strong>Tambah Nilai</strong> untuk mencatat nilai KD, Ujian Akhir Semester, atau Nilai Rapor.</p>
+                  <p class="text-xs text-stone-500">Klik tombol <strong>Tambah Nilai</strong> untuk mencatat nilai UKD, Ujian Akhir Semester, atau Nilai Rapor.</p>
                 </div>
               ` : `
                 <div class="space-y-2.5">
@@ -3923,7 +3899,7 @@ ${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Var
           <section class="bg-white rounded-3xl p-5 border border-pinkbrand-200 shadow-pink-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="font-display font-black text-xl sm:text-2xl text-stone-800">Catatan Nilai & Rapor ₊˚ʚɞ</h2>
-              <p class="text-xs text-stone-500 mt-0.5">Kelompokkan nilai KD, Ujian Akhir Semester, dan Nilai Rapor berdasarkan kelas & semester</p>
+              <p class="text-xs text-stone-500 mt-0.5">Kelompokkan nilai UKD, Ujian Akhir Semester, dan Nilai Rapor berdasarkan kelas & semester</p>
             </div>
             <button onclick="openAddGradeTermModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-pinkbrand-600 hover:bg-pinkbrand-500 text-white text-xs font-bold shadow-pink-sm transition self-start sm:self-auto">
               <i data-lucide="folder-plus" class="w-4 h-4"></i>
@@ -4105,7 +4081,7 @@ ${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Var
             <label class="block text-xs font-bold text-stone-700 mb-1.5">Kategori Nilai</label>
             <div class="grid grid-cols-3 gap-2">
               ${[
-                { id: 'KD', label: 'KD' },
+                { id: 'KD', label: 'UKD' },
                 { id: 'UAS', label: 'Ujian Akhir Semester' },
                 { id: 'RAPORT', label: 'Nilai Rapor' }
               ].map(opt => `
@@ -4135,8 +4111,8 @@ ${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Var
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-stone-700 mb-1">Keterangan / Bab KD (Opsional)</label>
-              <input id="grade-title-input" type="text" value="${existing ? escapeHtml(existing.title || '') : ''}" placeholder="Contoh: KD 3.1 Hukum Newton" class="w-full px-3.5 py-2.5 rounded-2xl bg-pinkbrand-50 border border-pinkbrand-200 text-xs font-semibold text-stone-800 outline-none focus:border-pinkbrand-500">
+              <label class="block text-xs font-bold text-stone-700 mb-1">Keterangan / Bab UKD (Opsional)</label>
+              <input id="grade-title-input" type="text" value="${existing ? escapeHtml(existing.title || '') : ''}" placeholder="Contoh: UKD 1 Hukum Newton" class="w-full px-3.5 py-2.5 rounded-2xl bg-pinkbrand-50 border border-pinkbrand-200 text-xs font-semibold text-stone-800 outline-none focus:border-pinkbrand-500">
             </div>
             <div>
               <label class="block text-xs font-bold text-stone-700 mb-1">Tanggal</label>
