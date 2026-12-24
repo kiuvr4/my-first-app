@@ -3,40 +3,36 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>My Study Space ⋆˚꩜｡ Ruang Belajar Estetikmu</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            display: ['"Nunito"', 'sans-serif'],
-          },
-          colors: {
-            pinkbrand: {
-              50: 'var(--pink-50)',
-              100: 'var(--pink-100)',
-              200: 'var(--pink-200)',
-              300: 'var(--pink-300)',
-              400: 'var(--pink-400)',
-              500: 'var(--pink-500)',
-              600: 'var(--pink-600)',
-            }
-          },
-          boxShadow: {
-            'pink-sm': '0 4px 14px -2px rgba(182, 104, 120, 0.12)',
-            'pink-md': '0 10px 25px -5px rgba(182, 104, 120, 0.18)',
-            'pink-lg': '0 16px 36px -6px rgba(182, 104, 120, 0.25)',
-          }
-        }
-      }
-    }
-  </script>
+  <script src="vendor/lucide.min.js"></script>
   <style>
+    @font-face {
+      font-family: 'Nunito';
+      font-weight: 200 1000;
+      font-display: swap;
+      src: url(vendor/nunito-latin-ext-wght-normal.woff2) format('woff2');
+      unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'Nunito';
+      font-weight: 200 1000;
+      font-display: swap;
+      src: url(vendor/nunito-latin-wght-normal.woff2) format('woff2');
+      unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    }
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      font-weight: 200 800;
+      font-display: swap;
+      src: url(vendor/plus-jakarta-sans-latin-ext-wght-normal.woff2) format('woff2');
+      unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      font-weight: 200 800;
+      font-display: swap;
+      src: url(vendor/plus-jakarta-sans-latin-wght-normal.woff2) format('woff2');
+      unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    }
     :root {
       --pink-600: #B66878;
       --pink-500: #C98895;
@@ -220,6 +216,7 @@
       #splash-screen .sp-art, #splash-screen .sp-text { animation-duration: .01s; animation-delay: 0s; }
     }
   </style>
+  <link rel="stylesheet" href="vendor/tailwind.css">
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-pinkbrand-200 selection:text-pinkbrand-600">
 
@@ -307,40 +304,28 @@
     <!-- Dynamic Views Rendered Here -->
   </main>
 
-  <!-- BOTTOM NAVIGATION BAR (8 DEDICATED BLOCKS, SCROLLABLE ON NARROW SCREENS) -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-pinkbrand-200 shadow-[0_-6px_24px_rgba(182,104,120,0.08)] px-1.5 py-1.5 overflow-x-auto">
-    <div class="max-w-4xl mx-auto grid grid-cols-8 min-w-[500px] sm:min-w-0 gap-1">
+  <!-- BOTTOM NAVIGATION BAR (4 menu utama + Lainnya) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-pinkbrand-200 shadow-[0_-6px_24px_rgba(182,104,120,0.08)] px-2 py-1.5">
+    <div class="max-w-4xl mx-auto grid grid-cols-5 gap-1">
       <button data-nav="beranda" onclick="switchTab('beranda')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:text-pinkbrand-600 hover:bg-pinkbrand-50 transition-all">
-        <i data-lucide="home" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5"></i>
-        <span class="text-[10px] sm:text-[11px] font-bold">Beranda</span>
-      </button>
-      <button data-nav="kisikisi" onclick="switchTab('kisikisi')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:text-pinkbrand-600 hover:bg-pinkbrand-50 transition-all">
-        <i data-lucide="list-checks" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5"></i>
-        <span class="text-[10px] sm:text-[11px] font-bold">Kisi-Kisi</span>
+        <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-bold">Beranda</span>
       </button>
       <button data-nav="timer" onclick="switchTab('timer')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:text-pinkbrand-600 hover:bg-pinkbrand-50 transition-all">
-        <i data-lucide="timer" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5"></i>
-        <span class="text-[10px] sm:text-[11px] font-bold">Timer</span>
+        <i data-lucide="timer" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-bold">Timer</span>
       </button>
       <button data-nav="kalender" onclick="switchTab('kalender')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:text-pinkbrand-600 hover:bg-pinkbrand-50 transition-all">
-        <i data-lucide="calendar" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5"></i>
-        <span class="text-[10px] sm:text-[11px] font-bold">Kalender</span>
+        <i data-lucide="calendar" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-bold">Kalender</span>
       </button>
       <button data-nav="catatan" onclick="switchTab('catatan')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:text-pinkbrand-600 hover:bg-pinkbrand-50 transition-all">
-        <i data-lucide="book-open" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5"></i>
-        <span class="text-[10px] sm:text-[11px] font-bold">Catatan</span>
+        <i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-bold">Catatan</span>
       </button>
-      <button data-nav="evaluasi" onclick="switchTab('evaluasi')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:text-pinkbrand-600 hover:bg-pinkbrand-50 transition-all">
-        <i data-lucide="clipboard-check" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5"></i>
-        <span class="text-[10px] sm:text-[11px] font-bold">Evaluasi</span>
-      </button>
-      <button data-nav="nilai" onclick="switchTab('nilai')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:text-pinkbrand-600 hover:bg-pinkbrand-50 transition-all">
-        <i data-lucide="award" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5"></i>
-        <span class="text-[10px] sm:text-[11px] font-bold">Nilai</span>
-      </button>
-      <button data-nav="statistik" onclick="switchTab('statistik')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:text-pinkbrand-600 hover:bg-pinkbrand-50 transition-all">
-        <i data-lucide="bar-chart-3" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5"></i>
-        <span class="text-[10px] sm:text-[11px] font-bold">Statistik</span>
+      <button data-nav="lainnya" onclick="openMoreMenu()" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-stone-500 hover:text-pinkbrand-600 hover:bg-pinkbrand-50 transition-all">
+        <i data-lucide="layout-grid" class="w-5 h-5 mb-0.5"></i>
+        <span class="text-[11px] font-bold">Lainnya</span>
       </button>
     </div>
   </nav>
@@ -381,26 +366,6 @@
       { id: 'term_12_2', name: 'Kelas 12 • Semester 2' }
     ];
 
-    const DEFAULT_INITIAL_EVENTS = [
-      { id: 'ev_init_20261122_1', title: 'Bahasa Indonesia', date: '2026-11-22', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261122_2', title: 'PAI', date: '2026-11-22', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261123_1', title: 'Inggris', date: '2026-11-23', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261123_2', title: 'Sejarah', date: '2026-11-23', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261124_1', title: 'Fisika', date: '2026-11-24', categoryId: 'cat_study', startTime: '', endTime: '', priority: 'Sedang', description: '', completed: false },
-      { id: 'ev_init_20261125_1', title: 'Matematika', date: '2026-11-25', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261125_2', title: 'PKN', date: '2026-11-25', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261126_1', title: 'Kimia', date: '2026-11-26', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261126_2', title: 'Arab', date: '2026-11-26', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261129_1', title: 'Biologi', date: '2026-11-29', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261129_2', title: 'LitBin', date: '2026-11-29', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261130_1', title: 'Fisika', date: '2026-11-30', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261130_2', title: 'LitBing', date: '2026-11-30', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261201_1', title: 'MTL', date: '2026-12-01', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261201_2', title: 'PM', date: '2026-12-01', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261202_1', title: 'Tamyiz', date: '2026-12-02', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261203_1', title: 'Praktik TIK', date: '2026-12-03', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false },
-      { id: 'ev_init_20261206_1', title: 'Tahfidz', date: '2026-12-06', categoryId: 'cat_exam', startTime: '', endTime: '', priority: 'Tinggi', description: '', completed: false }
-    ];
 
     function getDefaultState() {
       return {
@@ -419,7 +384,7 @@
           accumulatedBeforeResumeSec: 0
         },
         topics: [],
-        events: JSON.parse(JSON.stringify(DEFAULT_INITIAL_EVENTS)),
+        events: [],
         categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
         gradeTerms: JSON.parse(JSON.stringify(DEFAULT_GRADE_TERMS)),
         grades: [],
@@ -427,7 +392,6 @@
         errorLogs: [],
         reflections: [],
         kisiKisiSets: [],
-        dismissedInitialEventIds: [],
         goals: {
           dailyMinutes: 120,
           weeklyMinutes: 840,
@@ -435,20 +399,6 @@
         },
         quickNotes: []
       };
-    }
-
-    function ensureInitialScheduleEvents(eventsArray, dismissedIds = []) {
-      const existing = Array.isArray(eventsArray) ? [...eventsArray] : [];
-      const dismissed = new Set(Array.isArray(dismissedIds) ? dismissedIds : []);
-      const existingIds = new Set(existing.map(e => e.id));
-      const existingSignatures = new Set(existing.map(e => `${e.date}::${(e.title || '').trim().toLowerCase()}`));
-      for (const initEv of DEFAULT_INITIAL_EVENTS) {
-        const sig = `${initEv.date}::${initEv.title.trim().toLowerCase()}`;
-        if (!dismissed.has(initEv.id) && !existingIds.has(initEv.id) && !existingSignatures.has(sig)) {
-          existing.push({ ...initEv });
-        }
-      }
-      return existing;
     }
 
     function mergeWithDefaults(parsed) {
@@ -471,8 +421,7 @@
         kisiKisiSets: Array.isArray(parsed.kisiKisiSets) ? parsed.kisiKisiSets : [],
         sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
         topics: Array.isArray(parsed.topics) ? parsed.topics : [],
-        dismissedInitialEventIds: Array.isArray(parsed.dismissedInitialEventIds) ? parsed.dismissedInitialEventIds : [],
-        events: ensureInitialScheduleEvents(parsed.events, parsed.dismissedInitialEventIds),
+        events: Array.isArray(parsed.events) ? parsed.events : [],
         quickNotes: Array.isArray(parsed.quickNotes) ? parsed.quickNotes : []
       };
     }
@@ -1305,10 +1254,37 @@
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 
+    // Menu yang dibuka lewat tombol "Lainnya" di navigasi bawah
+    const MORE_TABS = [
+      { id: 'kisikisi', label: 'Kisi-Kisi', desc: 'Checklist indikator soal', icon: 'list-checks' },
+      { id: 'evaluasi', label: 'Evaluasi', desc: 'Catatan soal yang salah', icon: 'clipboard-check' },
+      { id: 'nilai', label: 'Nilai', desc: 'UKD, UAS & rapor', icon: 'award' },
+      { id: 'statistik', label: 'Statistik', desc: 'Rekap waktu belajar', icon: 'bar-chart-3' }
+    ];
+
+    function openMoreMenu() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-extrabold text-lg text-stone-800">Menu Lainnya</h3>
+          <button onclick="closeModal()" aria-label="Tutup" class="p-1.5 rounded-xl bg-pinkbrand-50 text-pinkbrand-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          ${MORE_TABS.map(t => `
+            <button type="button" onclick="closeModal(); switchTab('${t.id}')" class="text-left p-4 rounded-2xl border transition active:scale-95 ${currentTab === t.id ? 'bg-pinkbrand-100 border-pinkbrand-500' : 'bg-pinkbrand-50 border-pinkbrand-200'}">
+              <i data-lucide="${t.icon}" class="w-6 h-6 text-pinkbrand-600 mb-2"></i>
+              <span class="block font-display font-extrabold text-sm text-stone-800">${t.label}</span>
+              <span class="block text-[11px] text-stone-500 mt-0.5">${t.desc}</span>
+            </button>
+          `).join('')}
+        </div>
+      `, 'max-w-md');
+    }
+
     function switchTab(tab) {
       currentTab = tab;
+      const activeNav = MORE_TABS.some(t => t.id === tab) ? 'lainnya' : tab;
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isActive = btn.dataset.nav === tab;
+        const isActive = btn.dataset.nav === activeNav;
         if (isActive) {
           btn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-pinkbrand-100 text-pinkbrand-600 shadow-xs transition-all scale-105';
         } else {
@@ -5405,10 +5381,6 @@ ${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Var
     }
 
     function deleteEvent(eventId) {
-      if (String(eventId).startsWith('ev_init_')) {
-        if (!Array.isArray(appState.dismissedInitialEventIds)) appState.dismissedInitialEventIds = [];
-        if (!appState.dismissedInitialEventIds.includes(eventId)) appState.dismissedInitialEventIds.push(eventId);
-      }
       appState.events = appState.events.filter(e => e.id !== eventId);
       saveState();
       if (currentTab === 'kalender') renderCalendarView();
@@ -5775,7 +5747,7 @@ ${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Var
                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Laporan TXT
               </button>
             </div>
-            <input id="restore-json-input" type="file" accept=".json" class="hidden" onchange="restoreJsonBackup(event)">
+            <input id="restore-json-input" type="file" accept=".json,application/json,application/octet-stream" class="hidden" onchange="restoreJsonBackup(event)">
           </div>
 
           <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 flex items-center justify-between gap-3">
@@ -5904,17 +5876,49 @@ ${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Var
       showToast('Pengaturan diperbarui ✧');
     }
 
-    function downloadJsonBackup() {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
+    // Di APK, unduhan lewat <a download> tidak jalan, jadi file ditulis dengan plugin Capacitor.
+    async function saveTextFile(fileName, text, mimeType) {
+      if (window.Capacitor?.isNativePlatform?.()) {
+        const { Filesystem, Share } = window.Capacitor.Plugins;
+        try {
+          await Filesystem.writeFile({ path: `Kiora/${fileName}`, data: text, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true });
+          showToast(`Tersimpan di folder Documents/Kiora: ${fileName}`);
+          return;
+        } catch (err) {}
+        // Android lama / folder Documents tidak bisa ditulis: pilih tempat simpan lewat menu Bagikan.
+        let uri;
+        try {
+          ({ uri } = await Filesystem.writeFile({ path: fileName, data: text, directory: 'CACHE', encoding: 'utf8' }));
+        } catch (err) {
+          showToast('File gagal disimpan. Pakai Salin Kode Data dulu ya.', 'error');
+          return;
+        }
+        showToast('Pilih tempat menyimpan file, misalnya Drive.');
+        try {
+          await Share.share({ title: fileName, files: [uri] });
+        } catch (err) {
+          showToast('File belum disimpan.', 'error');
+        }
+        return;
+      }
+      const url = URL.createObjectURL(new Blob([text], { type: mimeType }));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `my-study-space-backup-${getTodayStr()}.json`;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-      showToast('Backup JSON berhasil diunduh ✧');
+      showToast('File diunduh ✧');
+    }
+
+    // Jam ikut di nama file supaya tidak bentrok dengan file dari pemasangan sebelumnya.
+    function getFileStamp() {
+      return `${getTodayStr()}-${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}`;
+    }
+
+    function downloadJsonBackup() {
+      saveTextFile(`my-study-space-backup-${getFileStamp()}.json`, JSON.stringify(appState, null, 2), 'application/json');
     }
 
     function restoreJsonBackup(e) {
@@ -5945,16 +5949,7 @@ ${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Var
       appState.sessions.forEach(s => {
         text += `[${s.date}] ${s.subjectName}: ${formatHMS(s.durationSec)} (${s.startTime} - ${s.endTime})\n`;
       });
-      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `laporan-belajar-${getTodayStr()}.txt`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      showToast('Laporan diekspor ✧');
+      saveTextFile(`laporan-belajar-${getFileStamp()}.txt`, text, 'text/plain;charset=utf-8');
     }
 
     function confirmResetAllData() {
@@ -6100,6 +6095,7 @@ ${item.section ? 'Bab/Bagian: ' + item.section + '\n' : ''}${item.variant ? 'Var
       openPasteDataCodeModal,
       applyPastedDataCode,
       downloadJsonBackup,
+      openMoreMenu,
       restoreJsonBackup,
       exportReadableReport,
       confirmResetAllData,

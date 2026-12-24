@@ -26,12 +26,30 @@ jobs:
       - name: Initialize Capacitor & Build APK
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets @capacitor/filesystem @capacitor/share tailwindcss@3
+          npx tailwindcss -i tailwind.css -o www/vendor/tailwind.css --minify
           npx cap add android
           npx capacitor-assets generate --android
           cp -r android-res/. android/app/src/main/res/
           npx cap sync android
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
           cd android && ./gradlew assembleDebug
+
+      # Kunci tetap (secret KIORA_SIGNING, isinya "password:keystore-base64") supaya
+      # versi baru bisa dipasang di atas versi lama tanpa menghapus data.
+      - name: Sign APK with permanent key
+        env:
+          KIORA_SIGNING: ${{ secrets.KIORA_SIGNING }}
+        run: |
+          if [ -z "$KIORA_SIGNING" ]; then
+            echo "::warning::Secret KIORA_SIGNING belum diisi. APK ini tidak bisa dipasang sebagai update."
+            exit 0
+          fi
+          export KS_PASS="${KIORA_SIGNING%%:*}"
+          printf '%s' "${KIORA_SIGNING#*:}" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/kiora.p12"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" sign --ks "$RUNNER_TEMP/kiora.p12" --ks-type PKCS12 --ks-pass env:KS_PASS android/app/build/outputs/apk/debug/app-debug.apk
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
