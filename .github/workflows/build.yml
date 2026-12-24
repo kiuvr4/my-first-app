@@ -26,7 +26,8 @@ jobs:
       - name: Initialize Capacitor & Build APK
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets @capacitor/filesystem @capacitor/share tailwindcss@3
+          # Semua paket Capacitor harus satu versi mayor (@capacitor/assets masih butuh CLI v8)
+          npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/filesystem@8 @capacitor/share@8 @capacitor/assets@4 tailwindcss@3
           npx tailwindcss -i tailwind.css -o www/vendor/tailwind.css --minify
           npx cap add android
           npx capacitor-assets generate --android
